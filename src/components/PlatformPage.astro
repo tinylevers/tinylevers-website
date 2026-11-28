@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import AppCard from './AppCard.astro';
+import { appsFor, type Platform } from '../data/apps';
+import { SITE } from '../data/site';
+
+interface Props {
+  platform: Platform;
+}
+const { platform } = Astro.props;
+
+const copy = {
+  ios: {
+    path: '/ios/',
+    title: 'Apps for iPhone and iPad',
+    heading: 'Apps for iPhone and iPad.',
+    lede: 'Small tools for the phone in your pocket. Each one does a single job, works the way you expect, and keeps your data on the device.',
+    description:
+      'Simple, high-quality apps for iPhone and iPad from Tiny Levers: a calculator that gives exact answers, a live bus map and a student toolkit.',
+    install:
+      'These apps are not in the App Store. Each release is an unsigned .ipa that you sign with your own Apple ID, using a sideloading tool such as AltStore or Sideloadly. A free Apple ID limits how long a sideloaded app keeps working; each app’s README on GitHub has the details.',
+  },
+  mac: {
+    path: '/mac/',
+    title: 'Apps for Mac',
+    heading: 'Apps for Mac.',
+    lede: 'Small utilities that sit quietly in the background until you need them: sound routing, and the switch for your local language-model server.',
+    description:
+      'Simple, high-quality apps for Mac from Tiny Levers: Tapdeck routes and records audio between apps, and Paddock switches your local Ollama server on and off.',
+    install:
+      'Each release is a .dmg. The apps are signed but not notarized, so macOS asks you to confirm the first launch in System Settings, under Privacy & Security.',
+  },
+}[platform];
+
+const list = appsFor(platform);
+---
+
+<Base title={copy.title} description={copy.description} path={copy.path}>
+  <section class="section theme-dark" style="padding-top: calc(var(--header-h) + 96px)">
+    <div class="wrap">
+      <p class="eyebrow">{platform === 'ios' ? 'iPhone and iPad' : 'Mac'}</p>
+      <h1 class="display" style="margin-top: 14px">{copy.heading}</h1>
+      <p class="lede" style="margin-top: 22px">{copy.lede}</p>
+    </div>
+  </section>
+  <section class="section theme-light" aria-labelledby="apps-title">
+    <div class="wrap">
+      <h2 id="apps-title" class="sr-only">
+        {SITE.name} apps for {platform === 'ios' ? 'iOS' : 'Mac'}
+      </h2>
+      <div class="grid">
+        {list.map((app, i) => <AppCard app={app} eager={i < 3} />)}
+      </div>
+      <p class="notice">{copy.install}</p>
+    </div>
+  </section>
+</Base>

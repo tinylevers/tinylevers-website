@@ -1,0 +1,329 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AppCard from '../components/AppCard.astro';
+import SignalFlow from '../components/SignalFlow.astro';
+import MenuBarStates from '../components/MenuBarStates.astro';
+import {
+  listedApps,
+  platformLabel,
+  repoUrl,
+  downloadUrl,
+  privacyUrl,
+  type App,
+} from '../data/apps';
+import { SITE } from '../data/site';
+
+export function getStaticPaths() {
+  return listedApps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+const org = SITE.githubOrg;
+const path = `/${app.slug}/`;
+const url = new URL(path, Astro.site).href;
+const platform = platformLabel(app.platform);
+const listPath = app.platform === 'ios' ? '/ios/' : '/mac/';
+
+const phoneShots = app.shots.filter((shot) => shot.device === 'iphone');
+const tabletShots = app.shots.filter((shot) => shot.device !== 'iphone');
+const more = [
+  ...listedApps.filter((a) => a.slug !== app.slug && a.platform === app.platform),
+  ...listedApps.filter((a) => a.slug !== app.slug && a.platform !== app.platform),
+].slice(0, 3);
+
+const screenshotUrls = await Promise.all(
+  app.shots.map(async (shot) => {
+    const img = await getImage({ src: shot.image, width: 720, format: 'webp' });
+    return new URL(img.src, Astro.site).href;
+  }),
+);
+const iconImage = await getImage({ src: app.icon, width: 512, format: 'png' });
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: app.name,
+    description: app.summary,
+    url,
+    image: new URL(iconImage.src, Astro.site).href,
+    applicationCategory: app.applicationCategory,
+    operatingSystem: app.operatingSystem,
+    softwareVersion: app.version,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    codeRepository: repoUrl(app, org),
+    author: { '@type': 'Person', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+    ...(app.release ? { downloadUrl: downloadUrl(app, org) } : {}),
+    ...(screenshotUrls.length ? { screenshot: screenshotUrls } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: new URL('/', Astro.site).href },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: platform,
+        item: new URL(listPath, Astro.site).href,
+      },
+      { '@type': 'ListItem', position: 3, name: app.name, item: url },
+    ],
+  },
+];
+---
+
+<Base
+  title={app.title}
+  description={app.summary}
+  path={path}
+  ogImage={`/og/${app.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <section class="section app-hero theme-dark">
+    <div class="wrap">
+      <Image
+        class="app-icon"
+        src={app.icon}
+        width={416}
+        height={416}
+        alt={`${app.name} app icon`}
+        loading="eager"
+      />
+      <div>
+        <p class="crumbs">
+          <a href="/">{SITE.name}</a> / <a href={listPath}>{platform}</a>
+        </p>
+        <h1 class="display">{app.name}</h1>
+        <p class="lede">{app.tagline}</p>
+        <div class="chips">
+          <span class="badge">{app.facts[0]?.value}</span>
+          <span class="badge">Version {app.version}</span>
+          <span class="badge">Free and open source</span>
+        </div>
+        <div class="btn-row">
+          {
+            app.release ? (
+              <a class="btn btn-primary" href={downloadUrl(app, org)} rel="noopener">
+                Download {app.release.version}
+              </a>
+            ) : (
+              <a class="btn btn-primary" href={repoUrl(app, org)} rel="noopener">
+                View on GitHub
+              </a>
+            )
+          }
+          {
+            app.release && (
+              <a class="btn" href={repoUrl(app, org)} rel="noopener">
+                Source
+              </a>
+            )
+          }
+          <a class="btn" href={privacyUrl(app, org)} rel="noopener">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="intro-title">
+    <div class="wrap">
+      <h2 id="intro-title" class="sr-only">About {app.name}</h2>
+      <p class="h2 reveal" style="max-width: 24ch">{app.intro}</p>
+    </div>
+  </section>
+
+  {
+    phoneShots.length > 0 && (
+      <section class="section theme-dark" aria-labelledby="see-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">On the screen</p>
+          <h2 id="see-title" class="h2 reveal d1" style="margin-top: 14px">
+            See it at work.
+          </h2>
+          <div class="showcase" data-showcase style="margin-top: 56px">
+            <div class="stage">
+              {phoneShots.map((shot, i) => (
+                <div class="phone" data-stage-shot>
+                  <Image
+                    src={shot.image}
+                    widths={[360, 540, 720]}
+                    sizes="(min-width: 960px) 380px, 70vw"
+                    alt={shot.alt}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ))}
+            </div>
+            <ol class="steps">
+              {phoneShots.map((shot) => (
+                <li class="step" data-step>
+                  <div>
+                    <p class="step-text">{shot.caption}</p>
+                    <div class="phone step-shot">
+                      <Image
+                        src={shot.image}
+                        widths={[360, 540, 720]}
+                        sizes="260px"
+                        alt={shot.alt}
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    tabletShots.length > 0 && (
+      <section class="section theme-light" aria-labelledby="ipad-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">On iPad</p>
+          <h2 id="ipad-title" class="h2 reveal d1" style="margin-top: 14px">
+            The layout follows the window.
+          </h2>
+          <div
+            class="reveal d2"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px; margin-top: 48px; align-items: start"
+          >
+            {tabletShots.map((shot) => (
+              <figure>
+                <div class="tablet">
+                  <Image
+                    src={shot.image}
+                    widths={[640, 960, 1280]}
+                    sizes="(min-width: 960px) 520px, 90vw"
+                    alt={shot.alt}
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption class="muted" style="margin-top: 14px">
+                  {shot.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    app.slug === 'tapdeck' && (
+      <section class="section theme-light" aria-labelledby="flow-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">How it works</p>
+          <h2 id="flow-title" class="h2 reveal d1" style="margin: 14px 0 48px">
+            Sources in. Mixes out.
+          </h2>
+          <div class="reveal d2">
+            <SignalFlow />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    app.slug === 'paddock' && (
+      <section class="section theme-light" aria-labelledby="states-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">Always in view</p>
+          <h2 id="states-title" class="h2 reveal d1" style="margin-top: 14px">
+            The state, at a glance.
+          </h2>
+          <div class="reveal d2">
+            <MenuBarStates />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section theme-dark" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">What it does</p>
+      <h2 id="features-title" class="h2 reveal d1" style="margin-top: 14px; max-width: 20ch">
+        Small tools. Remarkable possibilities.
+      </h2>
+      <div class="features">
+        {
+          app.features.map((feature) => (
+            <div class="feature reveal">
+              <h3 class="h3">{feature.title}</h3>
+              <p>{feature.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="details-title">
+    <div class="wrap details">
+      <div>
+        <h2 id="details-title" class="h2">Details</h2>
+        <dl class="facts">
+          {
+            app.facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="notice" style="margin-top: 28px">{app.privacy}</p>
+        {app.notice && <p class="notice">{app.notice}</p>}
+      </div>
+      <div class="prose">
+        <h2 class="h2" style="margin-bottom: 8px">Install</h2>
+        {app.installNote && <p>{app.installNote}</p>}
+        <ol>
+          {app.install.map((step) => <li>{step}</li>)}
+        </ol>
+        <p>
+          {
+            app.release ? (
+              <a class="link" href={downloadUrl(app, org)} rel="noopener">
+                Latest release on GitHub
+              </a>
+            ) : (
+              <a class="link" href={repoUrl(app, org)} rel="noopener">
+                {app.name} on GitHub
+              </a>
+            )
+          }
+          ·
+          <a class="link" href={privacyUrl(app, org)} rel="noopener">Privacy statement</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="section theme-dark" aria-labelledby="more-title">
+        <div class="wrap">
+          <h2 id="more-title" class="h2 reveal" style="margin-bottom: 40px">
+            More from {SITE.name}
+          </h2>
+          <div class="grid">
+            {more.map((other) => (
+              <AppCard app={other} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

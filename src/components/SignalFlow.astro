@@ -1,0 +1,36 @@
+---
+// Tapdeck's idea in one picture: sources go into a mix, the mix goes to several outputs.
+---
+
+<svg
+  class="diagram"
+  viewBox="0 0 880 330"
+  role="img"
+  aria-label="Three sources, one app, all system audio and a microphone, flow into a mix. The mix flows to a virtual device that Zoom hears as a microphone, and to headphones."
+>
+  <g>
+    <rect class="box" x="10" y="30" width="220" height="62" rx="16"></rect>
+    <text x="30" y="68">One app</text>
+    <rect class="box" x="10" y="134" width="220" height="62" rx="16"></rect>
+    <text x="30" y="172">All system audio</text>
+    <rect class="box" x="10" y="238" width="220" height="62" rx="16"></rect>
+    <text x="30" y="276">Microphone</text>
+  </g>
+  <g>
+    <rect class="box hot" x="330" y="110" width="220" height="110" rx="22"></rect>
+    <text x="360" y="160">Mix</text>
+    <text class="sub" x="360" y="190">sources in, outputs out</text>
+  </g>
+  <g>
+    <rect class="box" x="650" y="60" width="220" height="86" rx="16"></rect>
+    <text x="670" y="96">Virtual device</text>
+    <text class="sub" x="670" y="124">Zoom hears a microphone</text>
+    <rect class="box" x="650" y="184" width="220" height="62" rx="16"></rect>
+    <text x="670" y="222">Headphones</text>
+  </g>
+  <path class="flow" d="M230 61 C 280 61, 280 150, 330 150"></path>
+  <path class="flow" d="M230 165 H330"></path>
+  <path class="flow" d="M230 269 C 280 269, 280 180, 330 180"></path>
+  <path class="flow" d="M550 150 C 600 150, 600 103, 650 103"></path>
+  <path class="flow" d="M550 180 C 600 180, 600 215, 650 215"></path>
+</svg>

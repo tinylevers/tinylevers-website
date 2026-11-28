@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import LeverHero from '../components/LeverHero.astro';
+import AppCard from '../components/AppCard.astro';
+import { appsFor } from '../data/apps';
+import { LINES, SITE, githubOrgUrl } from '../data/site';
+
+const site = new URL('/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: site,
+    description: SITE.description,
+    inLanguage: 'en',
+    publisher: { '@type': 'Organization', name: SITE.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: site,
+    logo: new URL('/icon-512.png', site).href,
+    description: SITE.description,
+    founder: { '@type': 'Person', name: SITE.author },
+    sameAs: [githubOrgUrl],
+  },
+];
+
+const groups = [
+  { key: 'ios', label: 'iOS', href: '/ios/', all: 'All iOS apps', apps: appsFor('ios') },
+  { key: 'mac', label: 'Mac', href: '/mac/', all: 'All Mac apps', apps: appsFor('mac') },
+];
+
+const principles = [
+  {
+    title: 'One job each',
+    body: 'Every app does a single thing, and does it fully. Nothing is added to make a list of features longer.',
+  },
+  {
+    title: 'Yours alone',
+    body: 'No ads, no accounts and no analytics. Each app’s privacy statement says exactly what it keeps and where it connects.',
+  },
+  {
+    title: 'Open source',
+    body: 'Every app is under the GPL-3.0 and its source is on GitHub, for anyone to read, build and check.',
+  },
+];
+---
+
+<Base
+  isHome
+  title="Tiny Levers — simple, high-quality apps for Mac and iPhone"
+  description={SITE.description}
+  path="/"
+  jsonLd={jsonLd}
+>
+  <LeverHero />
+
+  <section class="section statement theme-light" aria-labelledby="calm-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">Why small</p>
+      <h2 id="calm-title" class="display reveal d1" style="margin-top: 18px">
+        <span>{LINES.calm[0]}</span>
+        <span class="soft">{LINES.calm[1]}</span>
+      </h2>
+      <p class="lede reveal d2" style="margin: 30px auto 0">
+        Big software asks you to learn it. These apps ask for a moment, do one job well and get out
+        of the way.
+      </p>
+    </div>
+  </section>
+
+  <section id="apps" class="section theme-dark" aria-labelledby="apps-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">The apps</p>
+      <h2 id="apps-title" class="h2 reveal d1" style="margin: 14px 0 56px; max-width: 18ch">
+        Small tools for the things you do every day.
+      </h2>
+      {
+        groups.map((group) => (
+          <div class="group reveal">
+            <div class="group-head">
+              <h3 class="h3" style="font-size: 1.6rem">
+                {group.label}
+              </h3>
+              <a href={group.href}>{group.all}</a>
+            </div>
+            <div class="grid">
+              {group.apps.map((app) => (
+                <AppCard app={app} />
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="principles-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">How they are made</p>
+      <h2 id="principles-title" class="h2 reveal d1" style="margin-top: 14px">Nothing extra.</h2>
+      <div class="principles">
+        {
+          principles.map((item, i) => (
+            <div class={`reveal ${i === 1 ? 'd1' : i === 2 ? 'd2' : ''}`}>
+              <p class="num">0{i + 1}</p>
+              <h3 class="h3">{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement wide theme-dark" aria-labelledby="detail-title">
+    <div class="wrap">
+      <h2 id="detail-title" class="display reveal">
+        <span>{LINES.detail[0]}</span>
+        <span class="soft">{LINES.detail[1]}</span>
+      </h2>
+      <p class="lede reveal d1" style="margin: 30px auto 0">
+        A calculator that keeps its answers exact. A bus map that says which times are live and
+        which come from the timetable. A menu bar icon that shows its state at a glance. The small
+        decisions are the product.
+      </p>
+    </div>
+  </section>
+
+  <section class="section statement wide theme-light" aria-labelledby="closing-title">
+    <div class="wrap">
+      <h2 id="closing-title" class="display reveal">
+        <span>{LINES.closing[0]} {LINES.closing[1]}</span>
+        <span class="soft">{LINES.closing[2]}</span>
+      </h2>
+      <div class="btn-row reveal d1" style="justify-content: center; margin-top: 36px">
+        <a class="btn btn-primary" href="#apps">See the apps</a>
+        <a class="btn" href={githubOrgUrl} rel="noopener">Source on GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>

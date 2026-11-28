@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, githubOrgUrl } from '../data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About ${SITE.name}`,
+    url: new URL('/about/', Astro.site).href,
+    mainEntity: {
+      '@type': 'Organization',
+      name: SITE.name,
+      founder: { '@type': 'Person', name: SITE.author },
+    },
+  },
+];
+---
+
+<Base
+  title="About the apps and who makes them"
+  description="Tiny Levers is a small collection of simple, high-quality apps for Mac, iPhone and iPad, made by Kohskay. Free, open source and built to stay out of your way."
+  path="/about/"
+  jsonLd={jsonLd}
+>
+  <section class="section theme-dark" style="padding-top: calc(var(--header-h) + 96px)">
+    <div class="wrap">
+      <p class="eyebrow">About</p>
+      <h1 class="display" style="margin-top: 14px">A small lever,<br />a big difference.</h1>
+      <p class="lede" style="margin-top: 22px">
+        A lever turns a small push into a large movement. That is the idea behind these apps.
+      </p>
+    </div>
+  </section>
+  <section class="section theme-light">
+    <div class="wrap prose" style="max-width: 720px">
+      <h2 class="h2">What this is</h2>
+      <p>
+        {SITE.name} is a small collection of apps for Mac, iPhone and iPad, made by {SITE.signature}
+        ({SITE.author}). Each app does one job, keeps your data on your device, and has nothing in
+        it that is only there to look like a feature.
+      </p>
+      <p>
+        The apps are free and open source under the GPL-3.0. The source, the releases and every
+        privacy statement are on <a href={githubOrgUrl} rel="noopener">GitHub</a>. Questions and bug
+        reports are welcome there, in each app’s issues and discussions.
+      </p>
+      <h2 class="h2" style="margin-top: 2.5rem">How they are made</h2>
+      <p>
+        The apps are built with the help of AI (Claude, by Anthropic, through Claude Code). The
+        design, the review and the testing are by {SITE.author}. Anthropic does not endorse these
+        apps.
+      </p>
+      <p>
+        The apps are independent projects. Where an app uses public data, such as a city’s bus
+        feeds, it says so on its own page and is not made, endorsed or supported by the data’s
+        publisher.
+      </p>
+    </div>
+  </section>
+</Base>

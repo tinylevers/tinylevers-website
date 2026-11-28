@@ -1,0 +1,16 @@
+---
+// Cloudflare Web Analytics: page views counted without cookies. Off unless a token is set in the
+// build environment (PUBLIC_CF_BEACON_TOKEN). The privacy page describes the state that is built.
+const token = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+---
+
+{
+  token && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token })}
+    />
+  )
+}

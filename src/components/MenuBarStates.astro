@@ -1,0 +1,76 @@
+---
+// Paddock's menu bar icon: a paddock fence with a mark to its right. The five states, as the
+// app's README lists them. The fence is drawn here as a simple picture of that description.
+type Mark = 'none' | 'dot' | 'bang' | 'ring';
+const states: { name: string; text: string; mark: Mark; dim: boolean; strike: boolean }[] = [
+  { name: 'Off', text: 'The fence alone, dimmed.', mark: 'none', dim: true, strike: false },
+  {
+    name: 'On',
+    text: 'The fence and a filled dot: the server was started by Paddock.',
+    mark: 'dot',
+    dim: false,
+    strike: false,
+  },
+  {
+    name: 'On, started elsewhere',
+    text: 'The fence and an exclamation mark: for example ollama serve in Terminal.',
+    mark: 'bang',
+    dim: false,
+    strike: false,
+  },
+  {
+    name: 'Starting or stopping',
+    text: 'The fence and a ring.',
+    mark: 'ring',
+    dim: false,
+    strike: false,
+  },
+  {
+    name: 'Ollama not installed',
+    text: 'The fence struck through, dimmed.',
+    mark: 'none',
+    dim: true,
+    strike: true,
+  },
+];
+---
+
+<ul class="states" aria-label="The states of the Paddock menu bar icon">
+  {
+    states.map((state) => (
+      <li>
+        <svg
+          class="fence"
+          viewBox="0 0 84 36"
+          width="84"
+          height="36"
+          aria-hidden="true"
+          style={state.dim ? 'opacity: 0.45' : undefined}
+        >
+          <g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M3 13 H47" />
+            <path d="M3 24 H47" />
+            <path d="M6 7 V32" />
+            <path d="M16 9 V32" />
+            <path d="M26 9 V32" />
+            <path d="M36 9 V32" />
+            <path d="M46 7 V32" />
+            {state.strike && <path d="M2 33 L48 5" stroke="var(--accent)" />}
+          </g>
+          {state.mark === 'dot' && <circle cx="66" cy="18" r="6" fill="var(--accent)" />}
+          {state.mark === 'ring' && (
+            <circle cx="66" cy="18" r="6" fill="none" stroke="var(--accent)" stroke-width="3" />
+          )}
+          {state.mark === 'bang' && (
+            <g stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round">
+              <path d="M66 8 V20" />
+              <path d="M66 27 V27.5" />
+            </g>
+          )}
+        </svg>
+        <h3 class="h3">{state.name}</h3>
+        <p class="muted">{state.text}</p>
+      </li>
+    ))
+  }
+</ul>

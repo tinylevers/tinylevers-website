@@ -1,0 +1,15 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+
+// The public address of the site. It must match the Cloudflare Pages project name once that exists;
+// override it for a build with SITE_URL (for example a preview deployment).
+const site = process.env.SITE_URL || 'https://tinylevers.pages.dev';
+
+export default defineConfig({
+  site,
+  trailingSlash: 'always',
+  build: { format: 'directory' },
+  integrations: [sitemap()],
+  devToolbar: { enabled: false },
+});

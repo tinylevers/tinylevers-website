@@ -1,0 +1,25 @@
+---
+import { SITE, githubOrgUrl } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/ios/">iOS apps</a></li>
+        <li><a href="/mac/">Mac apps</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href={githubOrgUrl} rel="noopener">Source on GitHub</a></li>
+      </ul>
+    </nav>
+    <p>
+      <span class="sig">{SITE.name}</span> by {SITE.signature}. Simple, high-quality apps for Mac,
+      iPhone and iPad.
+    </p>
+    <p>
+      © {SITE.year}
+      {SITE.author}. The apps and this site are open source under the GPL-3.0.
+    </p>
+  </div>
+</footer>

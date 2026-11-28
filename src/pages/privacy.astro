@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, githubOrgUrl } from '../data/site';
+
+// The statement follows the state that is built: analytics is described only when a token is set.
+const analytics = Boolean(import.meta.env.PUBLIC_CF_BEACON_TOKEN);
+---
+
+<Base
+  title="Privacy of this website and the apps"
+  description="What this website collects: no accounts, no forms and no cookies of its own. Each app has its own privacy statement on GitHub."
+  path="/privacy/"
+>
+  <section class="section theme-dark" style="padding-top: calc(var(--header-h) + 96px)">
+    <div class="wrap">
+      <p class="eyebrow">Privacy</p>
+      <h1 class="display" style="margin-top: 14px">This website.</h1>
+      <p class="lede" style="margin-top: 22px">
+        What the site collects, in plain words. The apps have their own statements.
+      </p>
+    </div>
+  </section>
+  <section class="section theme-light">
+    <div class="wrap prose" style="max-width: 720px">
+      <h2 class="h2">The site</h2>
+      <p>
+        {SITE.name} is a static website. It has no accounts, no forms, no comments and no cookies of its
+        own. The pages load no fonts, scripts or images from other companies.
+      </p>
+      <p>
+        The site is hosted on Cloudflare Pages, so Cloudflare receives the requests that deliver the
+        pages to you.
+      </p>
+      {
+        analytics ? (
+          <p>
+            The site counts page views with Cloudflare Web Analytics, which does not use cookies and
+            does not follow you across sites. It tells the author which pages are read, from which
+            countries and with which kinds of browsers, so the pages can be improved.
+          </p>
+        ) : (
+          <p>The site does not count visitors.</p>
+        )
+      }
+      <p>
+        Links to GitHub and to the apps’ releases go to github.com, which has its own privacy
+        policy.
+      </p>
+      <h2 class="h2" style="margin-top: 2.5rem">The apps</h2>
+      <p>
+        Every app has a privacy statement in its repository on <a href={githubOrgUrl} rel="noopener"
+          >GitHub</a
+        >, and a short version on its page here. None of the apps has ads, accounts or analytics.
+      </p>
+    </div>
+  </section>
+</Base>

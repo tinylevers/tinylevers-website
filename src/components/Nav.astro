@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import { appsFor } from '../data/apps';
+import LeverMark from './LeverMark.astro';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+
+const groups = [
+  { key: 'ios', label: 'iOS', href: '/ios/', apps: appsFor('ios') },
+  { key: 'mac', label: 'Mac', href: '/mac/', apps: appsFor('mac') },
+];
+const current = (href: string) =>
+  path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined;
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Tiny Levers, home">
+      <LeverMark />
+      <span>Tiny Levers</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="menu">
+        {
+          groups.map((group) => (
+            <li>
+              <a href={group.href} aria-current={current(group.href)}>
+                {group.label}
+              </a>
+              <div class="panel">
+                <ul>
+                  {group.apps.map((app) => (
+                    <li>
+                      <a href={`/${app.slug}/`}>
+                        <Image
+                          src={app.icon}
+                          width={88}
+                          height={88}
+                          alt=""
+                          loading="eager"
+                          decoding="async"
+                        />
+                        <div>
+                          <strong>{app.name}</strong>
+                          <span>{app.tagline}</span>
+                        </div>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+        <li><a href="/about/" aria-current={current('/about/')}>About</a></li>
+      </ul>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-sheet">
+          {
+            groups.map((group) => (
+              <section>
+                <h2>{group.label}</h2>
+                <ul>
+                  {group.apps.map((app) => (
+                    <li>
+                      <a href={`/${app.slug}/`}>
+                        <Image src={app.icon} width={80} height={80} alt="" loading="lazy" />
+                        <span>{app.name}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+          <section>
+            <h2>Tiny Levers</h2>
+            <ul>
+              <li><a href="/about/">About</a></li>
+              <li><a href="/privacy/">Privacy</a></li>
+            </ul>
+          </section>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
