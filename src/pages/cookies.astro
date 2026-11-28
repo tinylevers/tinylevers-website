@@ -1,0 +1,141 @@
+---
+// The cookies this website sets, by tool. Rows appear only for the tools that are switched on.
+import Base from '../layouts/Base.astro';
+import { TRACKING, trackingOn } from '../data/site';
+
+const ga = Boolean(TRACKING.ga);
+const clarity = Boolean(TRACKING.clarity);
+const gaCookie = `_ga_${TRACKING.ga.replace(/^G-/, '') || '<container-id>'}`;
+---
+
+<Base
+  title="Cookies used by this website"
+  description="The cookies this website sets, who sets them, what each is for, and how to change your choice at any time."
+  path="/cookies/"
+>
+  <section class="section theme-dark page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Cookies</p>
+      <h1 class="display" style="margin-top: 14px; font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        Cookies used by this website.
+      </h1>
+      <p class="lede" style="margin-top: 20px">
+        What is set, by whom, and how to change your mind.
+      </p>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap legal prose">
+      <p>
+        A cookie is a small text file that a website stores in your browser. {
+          trackingOn
+            ? 'This site uses a cookie to remember your choice and, with your consent, cookies from its measurement tools.'
+            : 'This version of the site sets no cookies.'
+        }
+        The reasons and your rights are on the <a href="/privacy/">privacy page</a>.
+      </p>
+
+      {
+        trackingOn && (
+          <>
+            <p>
+              <button type="button" class="btn" data-consent-open>
+                Change your choice
+              </button>
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Set by</th>
+                    <th>What it is for</th>
+                    <th>Lasts</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <code>tl_consent</code>
+                    </td>
+                    <td>This site</td>
+                    <td>Remembers your cookie choice. Necessary; it holds no personal data.</td>
+                    <td>180 days</td>
+                  </tr>
+                  {ga && (
+                    <>
+                      <tr>
+                        <td>
+                          <code>_ga</code>
+                        </td>
+                        <td>Google Analytics</td>
+                        <td>Tells one visitor from another. Set only if you allow statistics.</td>
+                        <td>2 years</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <code>{gaCookie}</code>
+                        </td>
+                        <td>Google Analytics</td>
+                        <td>Keeps the state of a visit. Set only if you allow statistics.</td>
+                        <td>2 years</td>
+                      </tr>
+                    </>
+                  )}
+                  {clarity && (
+                    <>
+                      <tr>
+                        <td>
+                          <code>_clck</code>
+                        </td>
+                        <td>Microsoft Clarity</td>
+                        <td>
+                          Keeps a visitor’s identifier and preferences for this site. Set only if
+                          you allow session replay.
+                        </td>
+                        <td>Set by Microsoft</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <code>_clsk</code>
+                        </td>
+                        <td>Microsoft Clarity</td>
+                        <td>
+                          Connects the page views of one visit into a single recording. Set only if
+                          you allow session replay.
+                        </td>
+                        <td>Set by Microsoft</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <code>CLID</code>, <code>MUID</code>, <code>SM</code>
+                        </td>
+                        <td>Microsoft Clarity</td>
+                        <td>
+                          Further identifiers described in{' '}
+                          <a
+                            href="https://learn.microsoft.com/en-us/clarity/setup-and-installation/cookie-list"
+                            rel="noopener"
+                          >
+                            Microsoft’s cookie list
+                          </a>
+                          .
+                        </td>
+                        <td>Set by Microsoft</td>
+                      </tr>
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Cloudflare Web Analytics, if it is on, does not use cookies. Google Analytics also
+              keeps data on its servers; how long is described on the privacy page.
+            </p>
+          </>
+        )
+      }
+    </div>
+  </section>
+</Base>

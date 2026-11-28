@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import { listedApps } from '../data/apps';
+import { SITE } from '../data/site';
+---
+
+<Base
+  title="Support for the Tiny Levers apps"
+  description="Get help with a Tiny Levers app: choose the app to ask a question, report a bug or report a security problem, and read the answers to common questions."
+  path="/support/"
+>
+  <section class="section theme-dark page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Support</p>
+      <h1 class="display" style="margin-top: 14px; font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        Choose your app.
+      </h1>
+      <p class="lede" style="margin-top: 20px">
+        Each app has its own support page, with where to ask, where to report a bug, and the answers
+        to common questions.
+      </p>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap">
+      <div class="grid">
+        {
+          listedApps.map((app) => (
+            <a class="card" href={`/${app.slug}/support/`} style={`--glow: ${app.accent}`}>
+              <p class="name">{app.name}</p>
+              <p class="line">{app.tagline}</p>
+              <p class="more">Support for {app.name}</p>
+            </a>
+          ))
+        }
+      </div>
+      {
+        SITE.supportEmail && (
+          <p class="prose" style="margin-top: 40px">
+            Something else? Write to <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>
+            .
+          </p>
+        )
+      }
+    </div>
+  </section>
+</Base>

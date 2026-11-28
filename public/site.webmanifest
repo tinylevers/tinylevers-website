@@ -1,0 +1,13 @@
+{
+  "name": "Tiny Levers",
+  "short_name": "Tiny Levers",
+  "description": "Simple, high-quality apps for Mac, iPhone and iPad.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

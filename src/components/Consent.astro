@@ -1,0 +1,69 @@
+---
+// The consent banner. It is rendered only when a measurement tool is configured, and it is shown by
+// src/scripts/consent.ts until the visitor has made a choice.
+import { TRACKING, trackingOn } from '../data/site';
+---
+
+{
+  trackingOn && (
+    <div
+      class="consent"
+      data-consent-banner
+      data-ga={TRACKING.ga}
+      data-clarity={TRACKING.clarity}
+      hidden
+      role="dialog"
+      aria-labelledby="consent-title"
+      aria-describedby="consent-text"
+    >
+      <h2 id="consent-title">Cookies and measurement</h2>
+      <p id="consent-text">
+        This site counts visits to learn which pages are read and how they are used. Nothing is
+        measured with cookies until you agree, where the law asks for that.{' '}
+        <a href="/cookies/">What is collected</a>
+      </p>
+      <div class="consent-actions" data-consent-actions>
+        <button type="button" class="btn btn-primary" data-consent="all">
+          Accept all
+        </button>
+        <button type="button" class="btn" data-consent="essential">
+          Reject non-essential
+        </button>
+        <button type="button" class="btn" data-consent="custom">
+          Choose
+        </button>
+      </div>
+      <form class="consent-custom" data-consent-form hidden>
+        {TRACKING.ga && (
+          <label>
+            <input type="checkbox" name="a" />
+            <span>Statistics</span>
+            <small>Google Analytics: which pages are read, from which countries and devices.</small>
+          </label>
+        )}
+        {TRACKING.ga && (
+          <label>
+            <input type="checkbox" name="s" />
+            <span>Audience insights</span>
+            <small>
+              Lets Google Analytics add age, gender and interest summaries for visitors who are
+              signed in to Google.
+            </small>
+          </label>
+        )}
+        {TRACKING.clarity && (
+          <label>
+            <input type="checkbox" name="r" />
+            <span>Session replay</span>
+            <small>
+              Microsoft Clarity: heatmaps and recordings of clicks and scrolling on these pages.
+            </small>
+          </label>
+        )}
+        <button type="submit" class="btn btn-primary">
+          Save choices
+        </button>
+      </form>
+    </div>
+  )
+}

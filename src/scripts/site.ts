@@ -1,7 +1,26 @@
 // Progressive enhancement for the site. Every page is complete HTML without this file; the script
-// only adds motion: the hero lever, reveals on scroll, and the sticky screen showcase.
+// only adds motion: the hero lever, reveals on scroll, the pinned app deck, the sticky screen
+// showcase, tilting devices, cycling screens and the small demos. Measurement lives in consent.ts.
+import './consent';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Runs `start` while the element is on screen and `stop` otherwise. */
+function whileVisible(el: Element, start: () => void, stop: () => void) {
+  if (!('IntersectionObserver' in window)) {
+    start();
+    return;
+  }
+  new IntersectionObserver(([entry]) => (entry?.isIntersecting ? start() : stop()), {
+    threshold: 0.25,
+  }).observe(el);
+}
 
 /* ---------- reveal on scroll ---------- */
 
@@ -36,11 +55,6 @@ interface Geometry {
   th1: number;
   beamH: number;
 }
-
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const rad = (deg: number) => (deg * Math.PI) / 180;
 
 function setupHero() {
   const hero = document.querySelector<HTMLElement>('[data-lever-hero]');
@@ -91,6 +105,63 @@ function setupHero() {
   update();
 }
 
+/* ---------- the pinned app deck on the home page ---------- */
+
+function setupDeck() {
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  const pin = deck?.querySelector<HTMLElement>('.deck-pin');
+  if (!deck || !pin || reduceMotion) return;
+  const slides = Array.from(deck.querySelectorAll<HTMLElement>('[data-slide]'));
+  const glows = Array.from(deck.querySelectorAll<HTMLElement>('[data-glow]'));
+  const dots = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+  const n = slides.length;
+  const pinned = () => getComputedStyle(pin).position === 'sticky';
+  const range = () => Math.max(1, deck.offsetHeight - window.innerHeight);
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (!pinned()) {
+      slides.forEach((s) => {
+        s.style.removeProperty('--a');
+        s.style.removeProperty('--t');
+        s.removeAttribute('inert');
+        s.classList.remove('on');
+      });
+      return;
+    }
+    const p = clamp(-deck.getBoundingClientRect().top / range());
+    const pos = p * (n - 1);
+    const active = clamp(Math.round(pos), 0, n - 1);
+    slides.forEach((slide, k) => {
+      const a = clamp(1.35 - Math.abs(pos - k) * 1.8);
+      slide.style.setProperty('--a', a.toFixed(3));
+      // The words leave faster than the picture, so two slides never show text on top of each other.
+      slide.style.setProperty('--t', clamp((0.45 - Math.abs(pos - k)) * 5).toFixed(3));
+      glows[k]?.style.setProperty('--a', a.toFixed(3));
+      slide.classList.toggle('on', k === active);
+      if (k === active) slide.removeAttribute('inert');
+      else slide.setAttribute('inert', '');
+    });
+    dots.forEach((dot, k) => dot.setAttribute('aria-current', k === active ? 'true' : 'false'));
+  };
+  const request = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
+  dots.forEach((dot, k) =>
+    dot.addEventListener('click', () => {
+      const top = deck.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top + (k / Math.max(1, n - 1)) * range(), behavior: 'smooth' });
+    }),
+  );
+  update();
+}
+
 /* ---------- sticky screen showcase on app pages ---------- */
 
 function setupShowcase() {
@@ -116,6 +187,143 @@ function setupShowcase() {
   steps.forEach((el) => io.observe(el));
 }
 
+/* ---------- devices: tilt toward the pointer, and screens that change ---------- */
+
+function setupTilt() {
+  if (reduceMotion || !window.matchMedia('(pointer: fine)').matches) return;
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+    el.addEventListener('pointermove', (event) => {
+      const box = el.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      el.style.setProperty('--ry', `${(x * 16).toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${(-y * 11).toFixed(2)}deg`);
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  });
+}
+
+function setupCycle() {
+  if (reduceMotion) return;
+  document.querySelectorAll<HTMLElement>('[data-cycle]').forEach((phone) => {
+    const shots = Array.from(phone.querySelectorAll<HTMLElement>('.shot'));
+    let index = 0;
+    let timer: number | undefined;
+    const step = () => {
+      shots[index]?.classList.remove('active');
+      index = (index + 1) % shots.length;
+      shots[index]?.classList.add('active');
+    };
+    whileVisible(
+      phone,
+      () => {
+        timer ??= window.setInterval(step, 3200);
+      },
+      () => {
+        window.clearInterval(timer);
+        timer = undefined;
+      },
+    );
+  });
+}
+
+/* ---------- the small demos ---------- */
+
+function setupExactDemo() {
+  const card = document.querySelector<HTMLElement>('[data-demo]');
+  if (!card || reduceMotion) return;
+  const examples: { input: string; output: string }[] = JSON.parse(card.dataset.examples ?? '[]');
+  const input = card.querySelector<HTMLElement>('[data-demo-in]');
+  const output = card.querySelector<HTMLElement>('[data-demo-out]');
+  if (!examples.length || !input || !output) return;
+
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  caret.setAttribute('aria-hidden', 'true');
+  let run = 0;
+  let index = 0;
+  let visible = false;
+
+  const play = async (at: number) => {
+    const mine = ++run;
+    const example = examples[at]!;
+    output.style.opacity = '0';
+    const chars = Array.from(example.input);
+    for (let c = 0; c <= chars.length; c++) {
+      if (mine !== run) return;
+      input.textContent = chars.slice(0, c).join('');
+      input.appendChild(caret);
+      await sleep(70);
+    }
+    if (mine !== run) return;
+    output.textContent = example.output;
+    output.style.opacity = '1';
+    await sleep(2800);
+    if (mine === run && visible) {
+      index = (at + 1) % examples.length;
+      void play(index);
+    }
+  };
+
+  card.addEventListener('click', () => {
+    index = (index + 1) % examples.length;
+    void play(index);
+  });
+  whileVisible(
+    card,
+    () => {
+      if (!visible) {
+        visible = true;
+        void play(index);
+      }
+    },
+    () => {
+      visible = false;
+      run++;
+    },
+  );
+}
+
+function setupMenuBar() {
+  if (reduceMotion) return;
+  document.querySelectorAll<HTMLElement>('[data-menubar]').forEach((root) => {
+    const states = Array.from(root.querySelectorAll<SVGElement>('.state'));
+    const label = root.querySelector<HTMLElement>('[data-states]');
+    const name = root.querySelector<HTMLElement>('[data-state-name]');
+    const text = root.querySelector<HTMLElement>('[data-state-text]');
+    if (!label || !name || !text) return;
+    const info: { name: string; text: string }[] = JSON.parse(label.dataset.states ?? '[]');
+    let index = 0;
+    let timer: number | undefined;
+    const step = () => {
+      index = (index + 1) % info.length;
+      states.forEach((state) =>
+        state.classList.toggle('active', Number(state.dataset.state) === index),
+      );
+      name.textContent = info[index]!.name;
+      text.textContent = info[index]!.text;
+    };
+    whileVisible(
+      root,
+      () => {
+        timer ??= window.setInterval(step, 2600);
+      },
+      () => {
+        window.clearInterval(timer);
+        timer = undefined;
+      },
+    );
+  });
+}
+
 setupReveal();
 setupHero();
+setupDeck();
 setupShowcase();
+setupTilt();
+setupCycle();
+setupExactDemo();
+setupMenuBar();

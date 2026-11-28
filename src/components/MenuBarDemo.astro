@@ -1,0 +1,150 @@
+---
+// Paddock in the Mac menu bar: the five states of its icon, one after another (src/scripts/site.ts).
+// An illustration drawn from the description in the app's README, not a screenshot.
+interface Props {
+  framed?: boolean;
+}
+const { framed = true } = Astro.props;
+
+type Mark = 'none' | 'dot' | 'bang' | 'ring';
+const states: { name: string; text: string; mark: Mark; dim: boolean; strike: boolean }[] = [
+  {
+    name: 'On',
+    text: 'The server was started by Paddock, local-only.',
+    mark: 'dot',
+    dim: false,
+    strike: false,
+  },
+  { name: 'Off', text: 'The server is not running.', mark: 'none', dim: true, strike: false },
+  {
+    name: 'On, started elsewhere',
+    text: 'Someone else started the server, for example in Terminal.',
+    mark: 'bang',
+    dim: false,
+    strike: false,
+  },
+  {
+    name: 'Starting or stopping',
+    text: 'Paddock is switching the server.',
+    mark: 'ring',
+    dim: false,
+    strike: false,
+  },
+  {
+    name: 'Ollama not installed',
+    text: 'Paddock needs Ollama, installed separately.',
+    mark: 'none',
+    dim: true,
+    strike: true,
+  },
+];
+---
+
+<div data-menubar>
+  <div class:list={[framed && 'screen']}>
+    <svg
+      class="menubar-demo"
+      viewBox="0 0 640 340"
+      role="img"
+      aria-label="A Mac menu bar with the Paddock icon, a paddock fence with a mark beside it, showing its states one after another: on, off, started elsewhere, starting or stopping, and Ollama not installed."
+    >
+      <defs>
+        <g id="fence" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M3 13 H47"></path>
+          <path d="M3 24 H47"></path>
+          <path d="M6 7 V32"></path>
+          <path d="M16 9 V32"></path>
+          <path d="M26 9 V32"></path>
+          <path d="M36 9 V32"></path>
+          <path d="M46 7 V32"></path>
+        </g>
+      </defs>
+      <rect width="640" height="340" fill="#0d0f12"></rect>
+      <circle cx="480" cy="250" r="190" fill="#3ac26a" opacity="0.14"></circle>
+      <circle cx="150" cy="150" r="170" fill="#2f9bd8" opacity="0.1"></circle>
+      <rect width="640" height="30" fill="#1b1e23"></rect>
+      <rect x="16" y="10" width="14" height="10" rx="3" fill="#575c65"></rect>
+      <rect x="42" y="10" width="46" height="10" rx="3" fill="#575c65"></rect>
+      <rect x="100" y="10" width="34" height="10" rx="3" fill="#434850"></rect>
+      <rect x="146" y="10" width="40" height="10" rx="3" fill="#434850"></rect>
+      <rect x="400" y="10" width="16" height="10" rx="3" fill="#575c65"></rect>
+      <rect x="426" y="10" width="16" height="10" rx="3" fill="#575c65"></rect>
+      <rect x="566" y="10" width="58" height="10" rx="3" fill="#575c65"></rect>
+      <rect
+        x="462"
+        y="2"
+        width="86"
+        height="26"
+        rx="8"
+        fill="none"
+        stroke="#f5a524"
+        stroke-width="1.5"
+        opacity="0.7"></rect>
+      <g transform="translate(470 -1) scale(0.58)" color="#f4f4f1">
+        {
+          states.map((state, i) => (
+            <g class={i === 0 ? 'state active' : 'state'} data-state={i}>
+              <g style={state.dim ? 'opacity: 0.45' : undefined}>
+                <use href="#fence" />
+              </g>
+              {state.strike && (
+                <path d="M2 33 L48 5" stroke="#f5a524" stroke-width="3" stroke-linecap="round" />
+              )}
+              {state.mark === 'dot' && <circle cx="66" cy="18" r="6" fill="#f5a524" />}
+              {state.mark === 'ring' && (
+                <circle cx="66" cy="18" r="6" fill="none" stroke="#f5a524" stroke-width="3" />
+              )}
+              {state.mark === 'bang' && (
+                <g stroke="#f5a524" stroke-width="3.5" stroke-linecap="round">
+                  <path d="M66 8 V20" />
+                  <path d="M66 27 V27.5" />
+                </g>
+              )}
+            </g>
+          ))
+        }
+      </g>
+      <g transform="translate(246 150) scale(2.6)" color="#f4f4f1">
+        {
+          states.map((state, i) => (
+            <g class={i === 0 ? 'state active' : 'state'} data-state={i}>
+              <g style={state.dim ? 'opacity: 0.45' : undefined}>
+                <use href="#fence" />
+              </g>
+              {state.strike && (
+                <path d="M2 33 L48 5" stroke="#f5a524" stroke-width="3" stroke-linecap="round" />
+              )}
+              {state.mark === 'dot' && <circle cx="66" cy="18" r="6" fill="#f5a524" />}
+              {state.mark === 'ring' && (
+                <circle cx="66" cy="18" r="6" fill="none" stroke="#f5a524" stroke-width="3" />
+              )}
+              {state.mark === 'bang' && (
+                <g stroke="#f5a524" stroke-width="3.5" stroke-linecap="round">
+                  <path d="M66 8 V20" />
+                  <path d="M66 27 V27.5" />
+                </g>
+              )}
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+    {
+      framed && (
+        <p
+          class="illustration"
+          style="position: static; padding: 0 12px 8px; text-align: right; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: #6f747d"
+        >
+          Illustration
+        </p>
+      )
+    }
+  </div>
+  <div
+    class="menubar-label"
+    data-states={JSON.stringify(states.map((s) => ({ name: s.name, text: s.text })))}
+  >
+    <strong data-state-name>{states[0]!.name}</strong>
+    <span data-state-text>{states[0]!.text}</span>
+  </div>
+</div>

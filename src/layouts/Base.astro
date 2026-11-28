@@ -4,6 +4,7 @@ import { SITE } from '../data/site';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
+import Consent from '../components/Consent.astro';
 
 interface Props {
   /** Page title without the site name (the site name is appended, except on the home page). */
@@ -57,6 +58,7 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
 
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -72,6 +74,7 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     {google && <meta name="google-site-verification" content={google} />}
     {bing && <meta name="msvalidate.01" content={bing} />}
@@ -86,6 +89,7 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
       <slot />
     </main>
     <Footer />
+    <Consent />
     <script>
       import '../scripts/site.ts';
     </script>

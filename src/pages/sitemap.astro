@@ -1,0 +1,79 @@
+---
+// The sitemap for people. The one for search engines is sitemap-index.xml.
+import Base from '../layouts/Base.astro';
+import { appsFor } from '../data/apps';
+import { githubOrgUrl } from '../data/site';
+
+const groups = [
+  { title: 'iOS', hub: { href: '/ios/', label: 'iOS apps' }, apps: appsFor('ios') },
+  { title: 'Mac', hub: { href: '/mac/', label: 'Mac apps' }, apps: appsFor('mac') },
+];
+---
+
+<Base
+  title="Sitemap of Tiny Levers"
+  description="Every page of the Tiny Levers website in one list: the iOS and Mac apps with their privacy and support pages, and the information and legal pages."
+  path="/sitemap/"
+>
+  <section class="section theme-dark page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Sitemap</p>
+      <h1 class="display" style="margin-top: 14px; font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        Every page.
+      </h1>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap sitemap-cols">
+      <div>
+        <h2>Home</h2>
+        <ul>
+          <li><a href="/">Tiny Levers</a></li>
+        </ul>
+      </div>
+      {
+        groups.map((group) => (
+          <div>
+            <h2>{group.title}</h2>
+            <ul>
+              <li>
+                <a href={group.hub.href}>{group.hub.label}</a>
+              </li>
+              {group.apps.map((app) => (
+                <li>
+                  <a href={`/${app.slug}/`}>{app.name}</a>
+                  <ul style="margin: 6px 0 4px 16px">
+                    <li>
+                      <a href={`/${app.slug}/privacy/`}>Privacy policy</a>
+                    </li>
+                    <li>
+                      <a href={`/${app.slug}/support/`}>Support</a>
+                    </li>
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div>
+        <h2>Tiny Levers</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/support/">Support</a></li>
+          <li><a href="/press/">Press kit</a></li>
+          <li><a href={githubOrgUrl} rel="noopener">Source on GitHub</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="/privacy/">Privacy policy of this website</a></li>
+          <li><a href="/cookies/">Cookies</a></li>
+          <li><a href="/terms/">Terms of use</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

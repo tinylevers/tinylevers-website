@@ -17,3 +17,4 @@ dist/
 
 # Private project label (never public)
 .label.toml
+dist-tracking/

@@ -1,7 +1,7 @@
 {
   "name": "tiny-levers",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "The Tiny Levers website: simple, high-quality apps for Mac, iPhone and iPad.",
@@ -12,8 +12,11 @@
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "assets": "node scripts/make-assets.mjs",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "assets": "node scripts/make-assets.mjs && node scripts/make-press.mjs",
+    "test": "npm run build && node --test tests/site.test.mjs && npm run build:tracking && node --test tests/tracking.test.mjs",
+    "sync:privacy": "node scripts/sync-privacy.mjs",
+    "facts": "node scripts/verify-facts.mjs",
+    "build:tracking": "PUBLIC_GA_MEASUREMENT_ID=G-TEST000000 PUBLIC_CLARITY_PROJECT_ID=testproj00 PUBLIC_CF_BEACON_TOKEN=testtoken astro build --outDir dist-tracking"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",

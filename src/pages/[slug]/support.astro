@@ -1,0 +1,119 @@
+---
+// The app's support page: where to ask, where to report a bug, and how to report a security problem
+// privately. It can serve as the App Store "Support URL".
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import {
+  listedApps,
+  repoUrl,
+  issuesUrl,
+  discussionsUrl,
+  securityUrl,
+  type App,
+} from '../../data/apps';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return listedApps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+const org = SITE.githubOrg;
+const system = app.platform === 'ios' ? 'iOS or iPadOS' : 'macOS';
+---
+
+<Base
+  title={`${app.name} support`}
+  description={`Support for ${app.name}: how to ask a question, report a bug or report a security problem, and answers to common questions.`}
+  path={`/${app.slug}/support/`}
+>
+  <section class="section theme-dark page-hero" style={`--glow: ${app.accent}`}>
+    <div class="wrap">
+      <p class="crumbs">
+        <a href="/">{SITE.name}</a> / <a href={`/${app.slug}/`}>{app.name}</a>
+      </p>
+      <h1 class="display" style="font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        {app.name} support
+      </h1>
+      <p class="lede" style="margin-top: 20px">
+        Ask a question, report a bug, or read the answers below.
+      </p>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap">
+      <div class="grid" style="margin-bottom: 56px">
+        <a
+          class="card"
+          href={discussionsUrl(app, org)}
+          rel="noopener"
+          data-track="support_discussions"
+          data-track-app={app.slug}
+        >
+          <p class="name">Ask a question</p>
+          <p class="line">
+            Start a discussion on GitHub. Public, so others with the same question can find the
+            answer.
+          </p>
+          <p class="more">Open discussions</p>
+        </a>
+        <a
+          class="card"
+          href={issuesUrl(app, org)}
+          rel="noopener"
+          data-track="support_issues"
+          data-track-app={app.slug}
+        >
+          <p class="name">Report a bug</p>
+          <p class="line">Open an issue on GitHub with what happened and what you expected.</p>
+          <p class="more">Open issues</p>
+        </a>
+        <a
+          class="card"
+          href={securityUrl(app, org)}
+          rel="noopener"
+          data-track="support_security"
+          data-track-app={app.slug}
+        >
+          <p class="name">Report a security problem</p>
+          <p class="line">
+            Use GitHub’s private reporting, so the details are not public before a fix.
+          </p>
+          <p class="more">Report privately</p>
+        </a>
+      </div>
+      {
+        SITE.supportEmail && (
+          <p class="prose">
+            You can also write to <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.
+          </p>
+        )
+      }
+
+      <div class="legal">
+        <h2 class="h2" style="margin-top: 0">Before you write</h2>
+        <ul class="prose">
+          <li>Say which version of {app.name} you use, and which version of {system}.</li>
+          <li>Describe what you did, what happened, and what you expected.</li>
+          <li>
+            Do not post personal data, such as your location or your documents, in a public issue or
+            discussion.
+          </li>
+        </ul>
+        <p class="prose">
+          Support is by one person, so replies can take a few days. The source, the releases and the
+          privacy policy are on <a href={repoUrl(app, org)} rel="noopener">GitHub</a> and on the
+          <a href={`/${app.slug}/privacy/`}>privacy page</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-dark" aria-labelledby="questions-title">
+    <div class="wrap">
+      <h2 id="questions-title" class="h2">Common questions.</h2>
+      <Faq items={app.faq} />
+    </div>
+  </section>
+</Base>

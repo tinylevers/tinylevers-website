@@ -1,0 +1,365 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import AppCard from '../../components/AppCard.astro';
+import Phone from '../../components/Phone.astro';
+import ExactDemo from '../../components/ExactDemo.astro';
+import SignalFlow from '../../components/SignalFlow.astro';
+import MenuBarDemo from '../../components/MenuBarDemo.astro';
+import Faq from '../../components/Faq.astro';
+import { listedApps, platformLabel, repoUrl, downloadUrl, facts, type App } from '../../data/apps';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return listedApps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+const org = SITE.githubOrg;
+const path = `/${app.slug}/`;
+const url = new URL(path, Astro.site).href;
+const platform = platformLabel(app.platform);
+const listPath = app.platform === 'ios' ? '/ios/' : '/mac/';
+
+const phoneShots = app.shots.filter((shot) => shot.device === 'iphone');
+const tabletShots = app.shots.filter((shot) => shot.device !== 'iphone');
+const heroShots = app.heroShots.map((k) => app.shots[k]!);
+const more = [
+  ...listedApps.filter((a) => a.slug !== app.slug && a.platform === app.platform),
+  ...listedApps.filter((a) => a.slug !== app.slug && a.platform !== app.platform),
+].slice(0, 3);
+
+const primary = app.release
+  ? {
+      href: downloadUrl(app, org),
+      label: `Download ${app.release.version}`,
+      track: 'download',
+    }
+  : { href: repoUrl(app, org), label: 'View on GitHub', track: 'github_repo' };
+
+const screenshotUrls = await Promise.all(
+  app.shots.map(async (shot) => {
+    const img = await getImage({ src: shot.image, width: 720, format: 'webp' });
+    return new URL(img.src, Astro.site).href;
+  }),
+);
+const iconImage = await getImage({ src: app.icon, width: 512, format: 'png' });
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: app.name,
+    description: app.summary,
+    url,
+    image: new URL(iconImage.src, Astro.site).href,
+    applicationCategory: app.applicationCategory,
+    operatingSystem: app.operatingSystem,
+    isAccessibleForFree: true,
+    license: app.licence.url,
+    featureList: app.features.map((f) => f.title),
+    sameAs: [repoUrl(app, org)],
+    author: { '@type': 'Person', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+    ...(app.release
+      ? {
+          softwareVersion: app.release.version,
+          downloadUrl: downloadUrl(app, org),
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        }
+      : {}),
+    ...(screenshotUrls.length ? { screenshot: screenshotUrls } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: app.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: new URL('/', Astro.site).href },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: platform,
+        item: new URL(listPath, Astro.site).href,
+      },
+      { '@type': 'ListItem', position: 3, name: app.name, item: url },
+    ],
+  },
+];
+---
+
+<Base
+  title={app.title}
+  description={app.summary}
+  path={path}
+  ogImage={`/og/${app.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <section class="app-hero theme-dark" style={`--glow: ${app.accent}`}>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <div>
+        <p class="crumbs">
+          <a href="/">{SITE.name}</a> / <a href={listPath}>{platform}</a>
+        </p>
+        <div class="app-id">
+          <Image
+            class="app-icon"
+            src={app.icon}
+            width={176}
+            height={176}
+            alt={`${app.name} app icon`}
+            loading="eager"
+          />
+          <h1 class="name">{app.name}</h1>
+        </div>
+        <p class="lede">{app.tagline}</p>
+        <div class="chips">
+          <span class="badge">{app.worksOn}</span>
+          {
+            app.release ? (
+              <span class="badge">Version {app.release.version}</span>
+            ) : (
+              <span class="badge soon">Coming soon</span>
+            )
+          }
+          <span class="badge">Open source</span>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn btn-primary"
+            href={primary.href}
+            rel="noopener"
+            data-track={primary.track}
+            data-track-app={app.slug}
+          >
+            {primary.label}
+          </a>
+          <a class="btn" href={`/${app.slug}/privacy/`}>Privacy</a>
+          <a class="btn" href={`/${app.slug}/support/`}>Support</a>
+        </div>
+      </div>
+
+      {
+        app.hero === 'phone-demo' && (
+          <div class="hero-visual">
+            <Phone shots={heroShots} cycle eager />
+            <ExactDemo />
+          </div>
+        )
+      }
+      {
+        app.hero === 'phones' && (
+          <div class="hero-visual">
+            <div class="stack two">
+              <Phone class="p1" shots={[heroShots[0]!]} eager />
+              <Phone class="p2" shots={[heroShots[1]!]} />
+            </div>
+          </div>
+        )
+      }
+      {
+        app.hero === 'fan' && (
+          <div class="hero-visual">
+            <div class="stack">
+              <Phone class="p1" shots={[heroShots[0]!]} eager />
+              <Phone class="p2" shots={[heroShots[1]!]} />
+              <Phone class="p3" shots={[heroShots[2]!]} />
+            </div>
+          </div>
+        )
+      }
+      {
+        app.hero === 'signal' && (
+          <div class="hero-visual">
+            <SignalFlow />
+          </div>
+        )
+      }
+      {
+        app.hero === 'menubar' && (
+          <div class="hero-visual">
+            <MenuBarDemo />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    phoneShots.length > 0 && (
+      <section class="section theme-light" aria-labelledby="see-title">
+        <div class="wrap">
+          <h2 id="see-title" class="h2 reveal">
+            See it at work.
+          </h2>
+          <div class="showcase" data-showcase style="margin-top: 56px">
+            <div class="stage">
+              {phoneShots.map((shot, i) => (
+                <div class="phone" data-stage-shot>
+                  <Image
+                    src={shot.image}
+                    widths={[360, 540, 720]}
+                    sizes="(min-width: 960px) 380px, 70vw"
+                    alt={shot.alt}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ))}
+            </div>
+            <ol class="steps">
+              {phoneShots.map((shot) => (
+                <li class="step" data-step>
+                  <div>
+                    <p class="step-text">{shot.caption}</p>
+                    <div class="phone step-shot">
+                      <Image
+                        src={shot.image}
+                        widths={[360, 540, 720]}
+                        sizes="260px"
+                        alt={shot.alt}
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    tabletShots.length > 0 && (
+      <section class="section theme-dark" aria-labelledby="ipad-title">
+        <div class="wrap">
+          <h2 id="ipad-title" class="h2 reveal">
+            On iPad, the layout follows the window.
+          </h2>
+          <div
+            class="reveal d1"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px; margin-top: 48px; align-items: start"
+          >
+            {tabletShots.map((shot) => (
+              <figure>
+                <div class="tablet">
+                  <Image
+                    src={shot.image}
+                    widths={[640, 960, 1280]}
+                    sizes="(min-width: 960px) 520px, 90vw"
+                    alt={shot.alt}
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption class="muted" style="margin-top: 14px">
+                  {shot.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section theme-dark" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title" class="h2 reveal">What it does.</h2>
+      <div class="features">
+        {
+          app.features.map((feature) => (
+            <div class="feature reveal">
+              <h3 class="h3">{feature.title}</h3>
+              <p>{feature.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title" class="h2 reveal">Questions.</h2>
+      <Faq items={app.faq} />
+    </div>
+  </section>
+
+  <section class="section theme-dark" aria-labelledby="details-title">
+    <div class="wrap">
+      <h2 id="details-title" class="sr-only">Details, installation and privacy of {app.name}</h2>
+      <div class="panels">
+        <details class="panel-card" open>
+          <summary>Details</summary>
+          <div class="body">
+            <dl class="facts" style="margin: 0">
+              {
+                facts(app).map((fact) => (
+                  <div>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <p style="margin-top: 14px">
+              <a
+                class="link"
+                href={repoUrl(app, org)}
+                rel="noopener"
+                data-track="github_repo"
+                data-track-app={app.slug}>Source on GitHub</a
+              >
+            </p>
+          </div>
+        </details>
+        <details class="panel-card" open>
+          <summary>Install</summary>
+          <div class="body prose">
+            <p>{app.installNote}</p>
+            <ol>
+              {app.install.map((step) => <li>{step}</li>)}
+            </ol>
+          </div>
+        </details>
+        <details class="panel-card" open>
+          <summary>Privacy</summary>
+          <div class="body">
+            <p>{app.privacy}</p>
+            <p style="margin-top: 14px">
+              <a class="link" href={`/${app.slug}/privacy/`}>Read the full privacy policy</a>
+            </p>
+          </div>
+        </details>
+      </div>
+      {app.notice && <p class="notice">{app.notice}</p>}
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="section theme-light" aria-labelledby="more-title">
+        <div class="wrap">
+          <h2 id="more-title" class="h2 reveal" style="margin-bottom: 40px">
+            More from {SITE.name}.
+          </h2>
+          <div class="grid">
+            {more.map((other) => (
+              <AppCard app={other} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

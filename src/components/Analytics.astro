@@ -1,16 +1,49 @@
 ---
-// Cloudflare Web Analytics: page views counted without cookies. Off unless a token is set in the
-// build environment (PUBLIC_CF_BEACON_TOKEN). The privacy page describes the state that is built.
-const token = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+// Measurement tags in the head. Each is off unless its id is set in the build environment, and the
+// privacy and cookie pages describe exactly the tools that are on (see src/data/site.ts).
+//
+// Google Analytics 4 starts with every kind of storage denied (Consent Mode v2). A choice made earlier
+// is restored from the tl_consent cookie before the first hit; src/scripts/consent.ts asks visitors
+// who have not chosen and updates the consent state.
+// Cloudflare Web Analytics counts page views without cookies and is always on when it has a token.
+import { TRACKING } from '../data/site';
+
+// Written as a string so the formatter does not have to parse JavaScript inside the template.
+const googleSetup = `
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+window.gtag = gtag;
+gtag('consent', 'default', {
+  analytics_storage: 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  wait_for_update: 500
+});
+try {
+  var m = document.cookie.match(/(?:^|; )tl_consent=([^;]*)/);
+  if (m) {
+    var c = JSON.parse(decodeURIComponent(m[1]));
+    var a = c.a ? 'granted' : 'denied';
+    var s = c.s ? 'granted' : 'denied';
+    gtag('consent', 'update', { analytics_storage: a, ad_storage: s, ad_user_data: s, ad_personalization: s });
+  }
+} catch (e) {}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(TRACKING.ga)});
+`;
+const googleLoader = `https://www.googletagmanager.com/gtag/js?id=${TRACKING.ga}`;
 ---
 
+{TRACKING.ga && <script is:inline set:html={googleSetup} />}
+{TRACKING.ga && <script is:inline async src={googleLoader} />}
 {
-  token && (
+  TRACKING.cloudflare && (
     <script
       is:inline
       defer
       src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon={JSON.stringify({ token })}
+      data-cf-beacon={JSON.stringify({ token: TRACKING.cloudflare })}
     />
   )
 }

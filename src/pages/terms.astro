@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, githubOrgUrl } from '../data/site';
+---
+
+<Base
+  title="Terms of use of this website"
+  description="The terms for using this website: who owns the content, how the apps are licensed, trademarks of other companies, and the limits of what the site promises."
+  path="/terms/"
+>
+  <section class="section theme-dark page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Terms</p>
+      <h1 class="display" style="margin-top: 14px; font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        Terms of use.
+      </h1>
+      <p class="lede" style="margin-top: 20px">Short, and about this website only.</p>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap legal prose">
+      <h2 class="h2" style="margin-top: 0">The content</h2>
+      <p>
+        The text, the design and the images of this website are © {SITE.year}
+        {SITE.author}. The source code of the site is open under the GPL-3.0. You may read the site
+        and link to it freely.
+      </p>
+
+      <h2 class="h2">The apps</h2>
+      <p>
+        Each app is open source and comes with the licence stated in its repository on
+        <a href={githubOrgUrl} rel="noopener">GitHub</a>; that licence, not this page, governs how
+        you may use, copy and change the app. Each app page says which licence the repository
+        carries today.
+      </p>
+
+      <h2 class="h2">Other companies’ names</h2>
+      <p>
+        Apple, iPhone, iPad, Mac, macOS, iOS, iPadOS and App Store are trademarks of Apple Inc.
+        Zoom, OBS, Ollama, Google, Microsoft and the other names on this site belong to their
+        owners. They are used only to say what an app works with, and the apps are not made,
+        endorsed or supported by those companies.
+      </p>
+
+      <h2 class="h2">No warranty</h2>
+      <p>
+        The site and the apps are offered as they are, without a promise that they are error-free or
+        always available. Descriptions can lag behind the latest version of an app; the repository
+        is the authority.
+      </p>
+
+      <h2 class="h2">Links</h2>
+      <p>
+        The site links to other websites, such as GitHub. They have their own terms and privacy
+        policies, and
+        {SITE.name} is not responsible for them.
+      </p>
+
+      <h2 class="h2">Changes</h2>
+      <p>These terms may change; the current version is always this page.</p>
+    </div>
+  </section>
+</Base>

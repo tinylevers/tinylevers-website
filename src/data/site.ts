@@ -11,6 +11,10 @@ export const SITE = {
   // The GitHub organization that holds the app repositories. Change this one value when the
   // organization is renamed to tinylevers (the rename is planned, not done).
   githubOrg: 'kosuke-apps',
+  // A support address for the support pages. Empty: the pages then point to GitHub only.
+  supportEmail: '',
+  // The date the facts about the apps were last checked against their repositories (npm run facts).
+  factsChecked: '2026-11-28',
 } as const;
 
 export const githubOrgUrl = `https://github.com/${SITE.githubOrg}`;
@@ -23,8 +27,12 @@ export const LINES = {
   closing: ['Great software.', 'Nothing extra.', 'The little things make it better.'],
 } as const;
 
-export const NAV = [
-  { key: 'ios', label: 'iOS', href: '/ios/' },
-  { key: 'mac', label: 'Mac', href: '/mac/' },
-  { key: 'about', label: 'About', href: '/about/' },
-] as const;
+// The measurement tools. Each is off unless its id is set in the build environment; see
+// docs/launch.md. The privacy and cookie pages describe exactly the tools that are on.
+export const TRACKING = {
+  ga: import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '',
+  clarity: import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '',
+  cloudflare: import.meta.env.PUBLIC_CF_BEACON_TOKEN || '',
+} as const;
+
+export const trackingOn = Boolean(TRACKING.ga || TRACKING.clarity);

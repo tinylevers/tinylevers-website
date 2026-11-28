@@ -9,7 +9,13 @@ interface Props {
 const { app, eager = false } = Astro.props;
 ---
 
-<a class="card" href={`/${app.slug}/`}>
+<a
+  class="card"
+  href={`/${app.slug}/`}
+  style={`--glow: ${app.accent}`}
+  data-track="card_open"
+  data-track-app={app.slug}
+>
   <Image
     src={app.icon}
     width={152}
@@ -21,5 +27,7 @@ const { app, eager = false } = Astro.props;
     <p class="name">{app.name}</p>
     <p class="line">{app.tagline}</p>
   </div>
-  <p class="more">Learn more</p>
+  <p class="more">
+    {app.status === 'coming-soon' ? <span class="badge soon">Coming soon</span> : 'Learn more'}
+  </p>
 </a>

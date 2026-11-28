@@ -1,0 +1,69 @@
+---
+// The home page deck: one app after another, pinned while you scroll, with the app's own screens.
+// Without JavaScript, or with reduced motion, the slides are simply stacked one under the other.
+import { listedApps } from '../data/apps';
+import Phone from './Phone.astro';
+import SignalFlow from './SignalFlow.astro';
+import MenuBarDemo from './MenuBarDemo.astro';
+
+const slides = listedApps;
+---
+
+<section class="deck" data-deck style={`--n: ${slides.length}`} aria-labelledby="deck-title">
+  <h2 id="deck-title" class="sr-only">The apps</h2>
+  <div class="deck-pin">
+    <div class="deck-glows" aria-hidden="true">
+      {slides.map((app) => <div class="deck-glow" data-glow style={`--glow: ${app.accent}`} />)}
+    </div>
+    {
+      slides.map((app, i) => (
+        <article class="slide" data-slide style={`--glow: ${app.accent}`} aria-label={app.name}>
+          <div class="slide-copy">
+            <p class="eyebrow">{app.platform === 'ios' ? 'iPhone and iPad' : 'Mac'}</p>
+            <h3 class="slide-title">{app.hook}</h3>
+            <p class="slide-sub">{app.short}</p>
+            <div class="btn-row">
+              <a
+                class="btn btn-primary"
+                href={`/${app.slug}/`}
+                data-track="deck_open"
+                data-track-app={app.slug}
+              >
+                Explore {app.name}
+              </a>
+            </div>
+          </div>
+          <div class="slide-visual">
+            {app.platform === 'ios' ? (
+              <Phone
+                shots={app.heroShots.map((k) => app.shots[k]!)}
+                cycle
+                describeAll
+                eager={i === 0}
+                sizes="(min-width: 900px) 300px, 58vw"
+              />
+            ) : app.slug === 'tapdeck' ? (
+              <SignalFlow />
+            ) : (
+              <MenuBarDemo />
+            )}
+          </div>
+        </article>
+      ))
+    }
+    <ol class="deck-dots" aria-label="Choose an app">
+      {
+        slides.map((app, i) => (
+          <li>
+            <button
+              type="button"
+              data-dot={i}
+              aria-label={`Show ${app.name}`}
+              aria-current={i === 0 ? 'true' : undefined}
+            />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

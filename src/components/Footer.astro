@@ -1,25 +1,71 @@
 ---
-import { SITE, githubOrgUrl } from '../data/site';
+import { SITE, githubOrgUrl, trackingOn } from '../data/site';
+import { appsFor } from '../data/apps';
 ---
 
 <footer class="site-footer">
   <div class="wrap">
-    <nav aria-label="Footer">
-      <ul>
-        <li><a href="/ios/">iOS apps</a></li>
-        <li><a href="/mac/">Mac apps</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/privacy/">Privacy</a></li>
-        <li><a href={githubOrgUrl} rel="noopener">Source on GitHub</a></li>
-      </ul>
+    <nav class="footer-cols" aria-label="Footer">
+      <div>
+        <h2>iOS</h2>
+        <ul>
+          {
+            appsFor('ios').map((app) => (
+              <li>
+                <a href={`/${app.slug}/`}>{app.name}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>Mac</h2>
+        <ul>
+          {
+            appsFor('mac').map((app) => (
+              <li>
+                <a href={`/${app.slug}/`}>{app.name}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>Tiny Levers</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/support/">Support</a></li>
+          <li><a href="/press/">Press kit</a></li>
+          <li>
+            <a href={githubOrgUrl} rel="noopener" data-track="github_org">Source on GitHub</a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/cookies/">Cookies</a></li>
+          <li><a href="/terms/">Terms of use</a></li>
+          <li><a href="/sitemap/">Sitemap</a></li>
+          {
+            trackingOn && (
+              <li>
+                <button type="button" class="linklike" data-consent-open>
+                  Cookie settings
+                </button>
+              </li>
+            )
+          }
+        </ul>
+      </div>
     </nav>
-    <p>
-      <span class="sig">{SITE.name}</span> by {SITE.signature}. Simple, high-quality apps for Mac,
-      iPhone and iPad.
-    </p>
-    <p>
-      © {SITE.year}
-      {SITE.author}. The apps and this site are open source under the GPL-3.0.
-    </p>
+    <div class="footer-base">
+      <p>
+        <span class="sig">{SITE.name}</span> by {SITE.signature}. Simple, high-quality apps for Mac,
+        iPhone and iPad.
+      </p>
+      <p>© {SITE.year} {SITE.author}. The source of this site is open under the GPL-3.0.</p>
+    </div>
   </div>
 </footer>

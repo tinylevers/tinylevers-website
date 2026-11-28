@@ -26,6 +26,9 @@ Python-2.0, with one exception:
 ## In the output
 
 - The apps' own icons and screenshots, from their repositories (GPL-3.0, by the same author).
-- The Cloudflare Web Analytics beacon (`static.cloudflareinsights.com/beacon.min.js`) is loaded from Cloudflare only
-  when a token is set; it is not bundled and is off by default.
+- Measurement scripts, each loaded from its provider only when its id is set in the build environment, and the
+  Google and Microsoft ones only after consent; none is bundled and all are off by default: Google Analytics 4
+  (`googletagmanager.com`), Microsoft Clarity (`clarity.ms`) and Cloudflare Web Analytics
+  (`static.cloudflareinsights.com`). Their terms are those of the providers; the privacy and cookie pages describe
+  what they collect.
 - Fonts: none. The pages use the system font stack.

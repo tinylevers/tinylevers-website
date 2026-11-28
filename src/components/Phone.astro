@@ -1,0 +1,45 @@
+---
+// A phone with the app's real screenshots. With `cycle` the screens change by themselves (the script
+// in src/scripts/site.ts), and the frame tilts toward the pointer. Without JavaScript the first
+// screenshot is shown.
+import { Image } from 'astro:assets';
+import type { Shot } from '../data/apps';
+
+interface Props {
+  shots: Shot[];
+  cycle?: boolean;
+  eager?: boolean;
+  sizes?: string;
+  /** Give every screenshot its description as alt text (otherwise only the first). */
+  describeAll?: boolean;
+  tilt?: boolean;
+  class?: string;
+}
+const {
+  shots,
+  cycle = false,
+  eager = false,
+  sizes = '(min-width: 900px) 300px, 60vw',
+  describeAll = false,
+  tilt = true,
+  class: extra = '',
+} = Astro.props;
+---
+
+<div class={`device ${extra}`.trim()} data-tilt={tilt ? '' : undefined}>
+  <div class="phone" data-cycle={cycle && shots.length > 1 ? '' : undefined}>
+    {
+      shots.map((shot, i) => (
+        <Image
+          class={i === 0 ? 'shot active' : 'shot'}
+          src={shot.image}
+          widths={[360, 540, 720]}
+          sizes={sizes}
+          alt={i === 0 || describeAll ? shot.alt : ''}
+          aria-hidden={i === 0 || describeAll ? undefined : 'true'}
+          loading={eager && i === 0 ? 'eager' : 'lazy'}
+        />
+      ))
+    }
+  </div>
+</div>

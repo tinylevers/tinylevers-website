@@ -7,13 +7,13 @@ is specific to this site.
 ## Product
 
 - Purpose: the brand home of the apps ("Tiny Levers by Kohskay"): visual impact like an Apple product page, a menu for
-  iOS and for Mac with the list of apps, and a detailed page for each app. It must be found in search.
-- Intended users: people looking for a small, simple app of this kind, and people who reach it from the GitHub
-  organization, the READMEs and the author's other sites.
-- Core journey: land on the home page, pick an app from the menu or the cards, read its page, download from GitHub
-  Releases or read the source.
-- Out of scope: accounts, forms, comments, a blog, paid downloads, any third-party script apart from the optional
-  Cloudflare Web Analytics beacon.
+  iOS and for Mac with the list of apps, and a detailed page for each app. It must be found in search, it is measured
+  (visits, who reads what), and it provides the URLs the App Store needs (marketing, privacy policy, support).
+- Intended users: people looking for a small, simple app of this kind, people who reach it from the GitHub
+  organization, the READMEs and the author's other sites, and App Store visitors.
+- Core journey: land on the home page, pick an app from the deck, the menu or the cards, see what it looks like at a
+  glance, download from GitHub Releases or read the source.
+- Out of scope: accounts, forms, comments, a blog, paid downloads.
 
 ## Brand
 
@@ -24,6 +24,24 @@ is specific to this site.
   (hero), "Less to think about. More you can do." (calm statement), "Every detail matters. Every detail, considered."
   (detail statement), "Great software. Nothing extra. The little things make it better." (closing).
 - The idea of the mark and the hero is a lever: a small push on the long arm lifts a heavy load on the short arm.
+- The look: a dark canvas, an amber accent, one glow colour per app taken from its icon, real screenshots in device
+  frames, and as few words as possible. The user's direction: graphic, interactive, understood at a glance.
+
+## Content rules
+
+- Every sentence about an app comes from its README or PRIVACY.md and is stated for the **published** version.
+  Nothing is written that cannot be backed up and nothing that does not mean anything.
+- `src/data/app-facts.json` holds what can be checked: the latest release, the licence (what the repository's licence
+  file says today), the minimum system, the status. `npm run facts` compares it with GitHub and the local clones, and
+  fails when it is wrong. Run it before every deploy. (It caught the licence: all five public repositories are MIT
+  today; the GPL-3.0 change exists only in unpushed local commits.)
+- An app with no published release is "Coming soon" (Routeline, Kitbag): no version, no download, no offer in the
+  structured data. The tests enforce this.
+- The privacy page of each app is the repository's PRIVACY.md, copied unchanged by `npm run sync:privacy`.
+- Mac apps have no screenshots yet; their pages show an illustration, marked "Illustration". Real screenshots and a
+  recording are requested from the Mac thread (`Environments/Claude/Logs/2026-11-28_tiny-levers-mac-thread-request/`).
+- The site never names another app as a model or competitor, and does not talk about other companies' products
+  beyond what an app works with.
 
 ## Technical context
 
@@ -31,29 +49,36 @@ is specific to this site.
   stack). Astro 5 matches the other Astro sites in the workspace; Astro 7 exists but is not used.
 - Runtime and package manager: Node 24 and npm. Dependencies live in `node_modules/` inside this folder only.
 - Hosting: Cloudflare Pages (free), at `https://tinylevers.pages.dev` once the Pages project exists. No domain is
-  bought. `SITE_URL` (env) must match the real address; it feeds canonical links, the sitemap and `robots.txt`.
+  bought. `SITE_URL` (env) must match the real address.
 - Architecture:
-  - `astro.config.mjs`: site address, trailing slash, sitemap integration.
-  - `src/data/site.ts`: brand constants, brand lines, the GitHub organization name (`githubOrg`; change it in this one
-    place when `kosuke-apps` is renamed to `tinylevers`).
-  - `src/data/apps.ts`: the apps. Every sentence is taken from the app's own README or PRIVACY.md. `listed: false`
-    keeps a public repository off the site (NotchShelf and SpellBar are public but not listed on purpose).
-  - `src/assets/apps/<slug>/`: each app's icon and screenshots, copied from its repository (`docs/`); Astro turns
-    them into WebP at build time.
-  - `src/layouts/Base.astro`: the head (title, description, canonical, Open Graph, JSON-LD, verification tags,
-    analytics), the skip link, navigation and footer.
-  - `src/components/`: `Nav` (flyouts on desktop, `<details>` menu on phones, both work without JavaScript),
-    `LeverHero` (the scroll-driven lever), `AppCard`, `PlatformPage`, `SignalFlow` (Tapdeck's diagram),
-    `MenuBarStates` (Paddock's icon states), `Analytics`, `Footer`, `LeverMark`.
-  - `src/pages/`: `index`, `ios`, `mac`, `[slug]` (one page per listed app), `about`, `privacy`, `404`, `robots.txt.ts`.
-  - `src/scripts/site.ts`: the only client script (reveals, the hero lever, the sticky screen showcase). Every page
-    is complete HTML without it; reduced motion shows the finished picture.
-  - `src/styles/global.css`: tokens and all styles. Hero and closing sections are always dark; other sections follow
-    the system light or dark setting.
-  - `scripts/make-assets.mjs`: favicon, touch icon and the social images in `public/` (run `npm run assets`).
-  - `tests/site.test.mjs`: checks `dist/` against the search checklist.
-- Constraints: no third-party requests from the pages (the tests fail on them); no personal values in the output (no
-  local paths, no e-mail address); claims about an app must match its README and PRIVACY.md.
+  - `src/data/site.ts`: brand constants, brand lines, the GitHub organization name (`githubOrg`), the support e-mail
+    (empty), and the measurement ids read from the environment.
+  - `src/data/apps.ts` and `src/data/app-facts.json`: the apps. `listed: false` keeps a public repository off the
+    site (NotchShelf and SpellBar are public but not listed on purpose).
+  - `src/content/privacy/<slug>.md`: the apps' privacy statements (synced, never edited by hand).
+  - `src/assets/apps/<slug>/`: each app's icon and screenshots, copied from its repository.
+  - `src/layouts/Base.astro`: head (title, description, canonical, Open Graph, JSON-LD, verification tags, manifest),
+    skip link, navigation, footer, consent banner.
+  - `src/components/`: `Nav`, `Footer`, `LeverHero` (scroll-driven lever), `Deck` (the pinned app slides on the home
+    page), `Phone` (device frame with cycling real screenshots and tilt), `ExactDemo` (Mantissa's typing demo),
+    `MenuBarDemo` (Paddock), `SignalFlow` (Tapdeck), `Faq`, `AppCard`, `PlatformPage`, `Analytics` (head tags),
+    `Consent` (banner), `MenuBarStates`, `LeverMark`.
+  - `src/pages/`: `index`, `ios`, `mac`, `[slug]/index` (app), `[slug]/privacy`, `[slug]/support`, `about`,
+    `support`, `press`, `privacy`, `cookies`, `terms`, `sitemap`, `404`, `robots.txt.ts`.
+  - `src/scripts/site.ts`: motion (hero lever, deck, reveals, tilt, cycling screens, demos). `src/scripts/consent.ts`:
+    consent and measurement events. Every page is complete HTML without them.
+  - `src/styles/global.css`: tokens and all styles. Hero and closing sections are dark; others follow the system
+    light or dark setting.
+  - `scripts/`: `make-assets.mjs` and `make-press.mjs` (icons, social images, press files), `sync-privacy.mjs`,
+    `verify-facts.mjs`, `indexnow.mjs`.
+  - `tests/`: `site.test.mjs` (build without tools), `tracking.test.mjs` (build with test ids), `helpers.mjs`.
+- Measurement: Google Analytics 4 (Consent Mode v2, denied by default), Microsoft Clarity (loaded only after
+  consent) and Cloudflare Web Analytics (cookieless). Each is off unless its id is in the build environment. The
+  privacy and cookie pages describe exactly what is on. Visitors from the EEA, the UK, Switzerland, or an unknown
+  country are asked first. Rules and steps: `docs/launch.md`.
+- Constraints: no third-party requests from the pages unless a tool is configured (the tests fail on them); no
+  personal values in the output (no local paths, no e-mail address); claims about an app must match its README and
+  PRIVACY.md.
 
 ## Commands
 
@@ -62,26 +87,35 @@ is specific to this site.
 - Format: `npm run format` (check with `npm run format:check`)
 - Lint: formatting and `astro check` are the linters here; there is no ESLint on purpose (small codebase)
 - Type-check: `npm run check`
-- Test: `npm test` (builds, then runs `tests/site.test.mjs`)
+- Test: `npm test` (builds twice, then runs both test files)
+- Facts: `npm run facts` (needs `gh`); `npm run sync:privacy`
 - Build: `npm run build` (output in `dist/`)
 - Assets: `npm run assets` after changing the brand or the app list (the output in `public/` is committed)
+
+## Versions and the repository
+
+- The site is versioned like the apps: SemVer `0.MINOR.PATCH` in `package.json`, an annotated tag `vX.Y.Z` on the
+  commit, minor for new features and pages, patch for fixes and wording. Tags stay local until the repository is
+  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the pinned deck, the
+  demos, measurement and consent, the legal and support pages, the fact checks and the new content rules.
+- Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is named `tiny-levers`
+  (the folder name) and belongs under the apps organization once it is renamed to `tinylevers`. Nothing is pushed,
+  created on GitHub or deployed without the user's approval; the repository is public by default, and the
+  pre-publication checks are `gitleaks`, no personal values, and a licence file (GPL-3.0 for the site's source).
 
 ## Adding or changing an app
 
 1. Copy the icon and the screenshots into `src/assets/apps/<slug>/`.
-2. Add the entry in `src/data/apps.ts` from the app's README and PRIVACY.md (`listed: true`).
-3. Add the app to `scripts/make-assets.mjs` and run `npm run assets`, then `npm test`.
-4. The menu, the lists, the sitemap and the structured data follow from the data.
-
-## Launch steps that only the user can do
-
-See `docs/launch.md`: create the Cloudflare Pages project, set the environment variables, verify the site in Google
-Search Console and Bing Webmaster Tools, turn on Web Analytics, and link to the site from the other places.
+2. Add the entry in `src/data/apps.ts` and in `src/data/app-facts.json`, from the app's README and PRIVACY.md.
+3. Add the app to `scripts/make-assets.mjs` and `scripts/sync-privacy.mjs`, then run `npm run assets`,
+   `npm run sync:privacy`, `npm run facts` and `npm test`.
+4. The menu, the lists, the deck, the sitemap, the privacy and support pages and the structured data follow from
+   the data.
 
 ## Definition of done
 
 - The requested behaviour is complete, including edge and error states.
-- `npm run format:check`, `npm run check` and `npm test` pass.
+- `npm run format:check`, `npm run check`, `npm run facts` and `npm test` pass.
 - The pages are inspected at desktop and phone widths, in light and dark, with the console free of errors.
 - Nothing is pushed, deployed or published without the user's approval.
 - Documentation matches what was delivered.

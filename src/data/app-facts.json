@@ -1,0 +1,43 @@
+{
+  "_comment": "Facts about the apps that can be checked against their repositories with `npm run facts`. `release` is the latest published GitHub Release (null when there is none); `licence` is what the repository's licence file says on its default branch; `minOs` is the minimum system the app declares.",
+  "mantissa": {
+    "repo": "Mantissa",
+    "folder": "iOS/Mantissa",
+    "status": "released",
+    "release": "1.1.1",
+    "licence": "MIT",
+    "minOs": "iOS 17.0"
+  },
+  "routeline": {
+    "repo": "Routeline",
+    "folder": "iOS/Routeline",
+    "status": "coming-soon",
+    "release": null,
+    "licence": "MIT",
+    "minOs": "iOS 17.0"
+  },
+  "kitbag": {
+    "repo": "Kitbag",
+    "folder": "iOS/Kitbag",
+    "status": "coming-soon",
+    "release": null,
+    "licence": "MIT",
+    "minOs": "iOS 17.0"
+  },
+  "tapdeck": {
+    "repo": "Tapdeck",
+    "folder": "mac-utilities/Tapdeck",
+    "status": "released",
+    "release": "0.5.0",
+    "licence": "MIT",
+    "minOs": "macOS 15.0"
+  },
+  "paddock": {
+    "repo": "Paddock",
+    "folder": "mac-utilities/Paddock",
+    "status": "released",
+    "release": "0.1.0",
+    "licence": "MIT",
+    "minOs": "macOS 26.0"
+  }
+}

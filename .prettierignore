@@ -4,3 +4,5 @@ node_modules/
 LICENSE
 src/assets/
 public/og/
+dist-tracking/
+src/content/

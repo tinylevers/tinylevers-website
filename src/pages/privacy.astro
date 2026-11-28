@@ -1,56 +1,218 @@
 ---
+// The privacy policy of this website. It describes exactly the measurement tools that are switched
+// on in this build (see src/data/site.ts); the apps have their own policies.
 import Base from '../layouts/Base.astro';
-import { SITE, githubOrgUrl } from '../data/site';
+import { SITE, TRACKING, githubOrgUrl } from '../data/site';
+import { listedApps } from '../data/apps';
 
-// The statement follows the state that is built: analytics is described only when a token is set.
-const analytics = Boolean(import.meta.env.PUBLIC_CF_BEACON_TOKEN);
+const ga = Boolean(TRACKING.ga);
+const clarity = Boolean(TRACKING.clarity);
+const cf = Boolean(TRACKING.cloudflare);
+const anything = ga || clarity || cf;
+const updated = '2026-11-28';
 ---
 
 <Base
-  title="Privacy of this website and the apps"
-  description="What this website collects: no accounts, no forms and no cookies of its own. Each app has its own privacy statement on GitHub."
+  title="Privacy policy of this website"
+  description="What this website collects and why: hosting logs, visit statistics, cookies and your choices. Each app has its own privacy policy."
   path="/privacy/"
 >
-  <section class="section theme-dark" style="padding-top: calc(var(--header-h) + 96px)">
+  <section class="section theme-dark page-hero">
     <div class="wrap">
       <p class="eyebrow">Privacy</p>
-      <h1 class="display" style="margin-top: 14px">This website.</h1>
-      <p class="lede" style="margin-top: 22px">
-        What the site collects, in plain words. The apps have their own statements.
+      <h1 class="display" style="margin-top: 14px; font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        Privacy policy of this website.
+      </h1>
+      <p class="lede" style="margin-top: 20px">
+        What the site collects and why, in plain words. Last updated {updated}.
       </p>
     </div>
   </section>
+
   <section class="section theme-light">
-    <div class="wrap prose" style="max-width: 720px">
-      <h2 class="h2">The site</h2>
+    <div class="wrap legal prose">
+      <h2 class="h2" style="margin-top: 0">Who is responsible</h2>
       <p>
-        {SITE.name} is a static website. It has no accounts, no forms, no comments and no cookies of its
-        own. The pages load no fonts, scripts or images from other companies.
+        {SITE.name} is run by {SITE.author} ({SITE.signature}), an independent developer. You can
+        reach me through <a href={githubOrgUrl} rel="noopener">GitHub</a>{
+          SITE.supportEmail && (
+            <>
+              {' '}
+              or at <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>
+            </>
+          )
+        }.
       </p>
+
+      <h2 class="h2">The apps are different</h2>
       <p>
-        The site is hosted on Cloudflare Pages, so Cloudflare receives the requests that deliver the
-        pages to you.
+        This page is about the website only. The apps have no ads, no accounts and no analytics, and
+        each has its own privacy policy:
       </p>
+      <ul>
+        {
+          listedApps.map((app) => (
+            <li>
+              <a href={`/${app.slug}/privacy/`}>{app.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 class="h2">What the website collects</h2>
+      <p>
+        The site has no accounts, no forms and no comments, so it does not ask you for any personal
+        information. What follows is what is measured while you read it.
+      </p>
+
+      <h3>Hosting</h3>
+      <p>
+        The site is hosted on Cloudflare Pages. To deliver a page, Cloudflare receives your request,
+        which includes your IP address, and handles it under <a
+          href="https://www.cloudflare.com/privacypolicy/"
+          rel="noopener">its own privacy policy</a
+        >.
+      </p>
+
       {
-        analytics ? (
-          <p>
-            The site counts page views with Cloudflare Web Analytics, which does not use cookies and
-            does not follow you across sites. It tells the author which pages are read, from which
-            countries and with which kinds of browsers, so the pages can be improved.
-          </p>
-        ) : (
-          <p>The site does not count visitors.</p>
+        cf && (
+          <>
+            <h3>Cloudflare Web Analytics</h3>
+            <p>
+              The site counts page views with Cloudflare Web Analytics, which Cloudflare describes
+              as not using cookies or other client-side storage to identify visitors. It reports
+              which pages are read, where visitors come from, and their countries and browsers, in
+              aggregate.
+            </p>
+          </>
         )
       }
+
+      {
+        ga && (
+          <>
+            <h3>Google Analytics</h3>
+            <p>
+              With your consent, the site uses Google Analytics 4, provided by Google. It sets
+              cookies and records which pages you view, how long you stay, how far you scroll, which
+              download and GitHub links you click, where you came from, your approximate location
+              (derived from your IP address), and your device, browser and language. Google keeps
+              this event data for at most 14 months.
+            </p>
+            <p>
+              If you also agree to audience insights, Google can add age, gender and interest
+              summaries for visitors who are signed in to a Google account. Without your consent for
+              statistics, Google Analytics sets no cookies on this site, but it may still receive a
+              basic signal for each page view, without cookies or identifiers, which Google uses for
+              aggregate and modelled counts.
+            </p>
+          </>
+        )
+      }
+
+      {
+        clarity && (
+          <>
+            <h3>Microsoft Clarity</h3>
+            <p>
+              With your consent, the site uses Microsoft Clarity, provided by Microsoft. It records
+              how pages are used (clicks, taps, scrolling and movement) as heatmaps and session
+              recordings, to show which parts of a page are noticed and which are missed. It sets
+              cookies. Microsoft processes this data under its{' '}
+              <a href="https://privacy.microsoft.com/privacystatement" rel="noopener">
+                privacy statement
+              </a>
+              .
+            </p>
+          </>
+        )
+      }
+
+      {
+        !anything && (
+          <p>
+            No measurement tool is switched on in this version of the site, so nothing beyond the
+            hosting above is collected.
+          </p>
+        )
+      }
+
+      <h3>Your consent</h3>
       <p>
-        Links to GitHub and to the apps’ releases go to github.com, which has its own privacy
-        policy.
+        {
+          anything
+            ? 'Your choice is stored in a first-party cookie named tl_consent for 180 days, so you are not asked again on every page.'
+            : 'The site stores nothing in your browser.'
+        }
       </p>
-      <h2 class="h2" style="margin-top: 2.5rem">The apps</h2>
+
+      {
+        (ga || clarity) && (
+          <>
+            <h2 class="h2">Why</h2>
+            <p>
+              To learn which pages people read, which search words lead here, and which parts of a
+              page are missed, so that the pages and the apps’ descriptions can be improved.
+            </p>
+
+            <h2 class="h2">Legal basis</h2>
+            <p>
+              Cookies and the tools that use them are used with your consent. Hosting the site, and
+              counting page views without cookies, rest on the legitimate interest of running and
+              securing a website.
+            </p>
+
+            <h2 class="h2">Where visitors are asked first</h2>
+            <p>
+              If you visit from the European Economic Area, the United Kingdom or Switzerland, or if
+              your country cannot be determined, nothing is measured with cookies until you agree.
+              Elsewhere, statistics and session replay start on and you can switch them off at any
+              time; audience insights stay off until you agree, everywhere.
+            </p>
+
+            <h2 class="h2">Your choices</h2>
+            <p>
+              Change your choice at any time with “Cookie settings” in the footer, or delete the
+              cookies in your browser. You can also use the
+              {ga && (
+                <>
+                  {' '}
+                  <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">
+                    Google Analytics opt-out browser add-on
+                  </a>
+                </>
+              )}
+              {ga && clarity && ' and '}
+              {clarity && (
+                <>
+                  <a href="https://clarity.microsoft.com/terms" rel="noopener">
+                    Microsoft’s terms for Clarity
+                  </a>
+                </>
+              )}{' '}
+              for more control. The cookies are listed on the <a href="/cookies/">cookie page</a>.
+            </p>
+          </>
+        )
+      }
+
+      <h2 class="h2">Your rights</h2>
       <p>
-        Every app has a privacy statement in its repository on <a href={githubOrgUrl} rel="noopener"
-          >GitHub</a
-        >, and a short version on its page here. None of the apps has ads, accounts or analytics.
+        Depending on where you live, you may have the right to ask what is held about you, to have
+        it corrected or deleted, to object, and to complain to a data protection authority. The site
+        does not keep a profile of you; the data described above is held by Cloudflare{
+          ga ? ', Google' : ''
+        }{clarity ? ' and Microsoft' : ''}, and you can use their tools or write to me and I will
+        pass the request on where I can.
+      </p>
+
+      <h2 class="h2">Children</h2>
+      <p>The site is not directed at children, and does not knowingly collect their data.</p>
+
+      <h2 class="h2">Changes</h2>
+      <p>
+        This page changes when the measurement tools change. The date at the top says when it was
+        last updated.
       </p>
     </div>
   </section>

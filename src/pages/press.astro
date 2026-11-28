@@ -1,0 +1,131 @@
+---
+// The press kit: what to say, what the brand looks like, and the images, for anyone who writes about the apps.
+import Base from '../layouts/Base.astro';
+import { listedApps } from '../data/apps';
+import { SITE } from '../data/site';
+import { readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const shotDir = path.join(process.cwd(), 'public', 'press', 'screenshots');
+const shotFiles = existsSync(shotDir) ? readdirSync(shotDir).sort() : [];
+
+const shortBlurb = `${SITE.name} makes simple, high-quality apps for Mac, iPhone and iPad: small tools that each do one job, with nothing extra. The apps are open source, and have no ads, no accounts and no analytics. ${SITE.name} is made by ${SITE.signature} (${SITE.author}).`;
+---
+
+<Base
+  title="Press kit: logos, icons and screenshots"
+  description="For writers and reviewers: a short description of Tiny Levers, the logo, the app icons and the screenshots, with the facts about each app."
+  path="/press/"
+>
+  <section class="section theme-dark page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Press kit</p>
+      <h1 class="display" style="margin-top: 14px; font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        For writers and reviewers.
+      </h1>
+      <p class="lede" style="margin-top: 20px">Words, logo, icons and screenshots of the apps.</p>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap legal prose">
+      <h2 class="h2" style="margin-top: 0">About, in one paragraph</h2>
+      <p>{shortBlurb}</p>
+
+      <h2 class="h2">The apps</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>App</th>
+              <th>What it is</th>
+              <th>Works on</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              listedApps.map((app) => (
+                <tr>
+                  <td>
+                    <a href={`/${app.slug}/`}>{app.name}</a>
+                  </td>
+                  <td>{app.tagline}</td>
+                  <td>{app.worksOn}</td>
+                  <td>{app.release ? `Version ${app.release.version}` : 'Coming soon'}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h2">Logo</h2>
+      <div class="asset-grid">
+        <a class="asset" href="/press/tiny-levers-mark.svg" download>
+          <img
+            src="/press/tiny-levers-mark.svg"
+            alt="The Tiny Levers mark: a beam resting on a small fulcrum"
+            width="72"
+            height="72"
+            style="background: #fff; padding: 12px"
+          />
+          <span>Mark, SVG</span>
+        </a>
+        <a class="asset" href="/og/default.png" download>
+          <img
+            src="/og/default.png"
+            alt="The Tiny Levers social image with the lever and the name"
+            width="72"
+            height="72"
+          />
+          <span>Wide image, 1200 × 630</span>
+        </a>
+      </div>
+
+      <h2 class="h2">App icons</h2>
+      <div class="asset-grid">
+        {
+          listedApps.map((app) => (
+            <a class="asset" href={`/press/icons/${app.slug}.png`} download>
+              <img
+                src={`/press/icons/${app.slug}.png`}
+                alt={`${app.name} app icon`}
+                width="72"
+                height="72"
+              />
+              <span>{app.name}, PNG</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <h2 class="h2">Screenshots</h2>
+      <p>The original files of the screenshots on each app’s page.</p>
+      <ul class="list-links">
+        {
+          listedApps
+            .filter((app) => app.shots.length > 0)
+            .map((app) => (
+              <li>
+                <a href={`/${app.slug}/`}>{app.name}</a>:
+                {shotFiles
+                  .filter((file) => file.startsWith(`${app.slug}-`))
+                  .map((file) => (
+                    <>
+                      {' '}
+                      <a href={`/press/screenshots/${file}`} download>
+                        {file.replace(`${app.slug}-`, '').replace(/\.(png|jpg)$/, '')}
+                      </a>
+                    </>
+                  ))}
+              </li>
+            ))
+        }
+      </ul>
+
+      <h2 class="h2">Contact</h2>
+      <p>Write through the app’s <a href="/support/">support page</a>.</p>
+    </div>
+  </section>
+</Base>

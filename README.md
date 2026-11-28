@@ -5,13 +5,16 @@ scroll-driven hero, a menu for iOS and for Mac, and a detailed page for each app
 
 ## Features
 
-- A home page with a lever that moves as you scroll, and the brand lines.
-- Lists for iOS and for Mac, and one page per app with screenshots, features, details, install steps and a privacy
-  summary.
+- A home page with a lever that moves as you scroll, and a pinned deck that shows each app with its own screens.
+- Lists for iOS and for Mac, and for each app a page with its screens and a small demo, features, questions, details
+  and install steps, plus its own privacy policy and support page (usable as the App Store URLs).
+- About, support, press kit, privacy, cookies, terms and sitemap pages.
 - Complete HTML without JavaScript; the script only adds motion. Reduced motion shows the finished picture.
 - Search readiness: a page title and description for every page, canonical links, `robots.txt`, `sitemap.xml`,
   Open Graph images and `SoftwareApplication` structured data.
-- Optional, cookieless Cloudflare Web Analytics, off unless a token is set.
+- Measurement with consent: Google Analytics 4 (Consent Mode v2), Microsoft Clarity and cookieless Cloudflare Web
+  Analytics, each off unless its id is set; a consent banner that asks first in the EEA, the UK and Switzerland.
+- Facts that are checked: `npm run facts` compares versions, releases, licences and settings with GitHub.
 
 ## Getting started
 
@@ -22,14 +25,15 @@ npm install
 npm run dev      # http://localhost:4321
 ```
 
-Copy `.env.example` to `.env` to set the site address and the optional analytics and verification tokens.
+Copy `.env.example` to `.env` to set the site address and the optional measurement and verification ids.
 
 ## Quality checks
 
 ```bash
 npm run format:check   # Prettier
 npm run check          # astro check (types)
-npm test               # builds, then checks dist/ against the search checklist
+npm run facts          # the site against GitHub and the local repositories
+npm test               # builds twice, then checks the output against the search and consent checklists
 ```
 
 ## Deploying
