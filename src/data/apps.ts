@@ -23,6 +23,7 @@ import routelineStop from '../assets/apps/routeline/02-stop-arrivals.png';
 import routelineTrip from '../assets/apps/routeline/03-trip-planner.png';
 import routelineBus from '../assets/apps/routeline/04-bus-stops.png';
 import tapdeckIcon from '../assets/apps/tapdeck/icon.png';
+import { formatDate } from '../../scripts/facts-core.mjs';
 import factsJson from './app-facts.json';
 
 export type Platform = 'ios' | 'mac';
@@ -74,7 +75,7 @@ export interface App {
   repo: string;
   status: Status;
   /** The latest published release (a GitHub Release with a file to download), if there is one. */
-  release: { version: string; kind: 'dmg' | 'ipa' } | null;
+  release: { version: string; kind: 'dmg' | 'ipa'; date: string | null } | null;
   /** Works on, as one phrase. */
   worksOn: string;
   languages?: string;
@@ -96,6 +97,8 @@ type Fact = {
   folder: string;
   status: Status;
   release: string | null;
+  /** The date the release was published (YYYY-MM-DD), null when there is no release. */
+  releasedAt: string | null;
   licence: string;
   minOs: string;
 };
@@ -109,7 +112,9 @@ const licence = (slug: string) => ({
   url: LICENCE_URLS[F[slug]!.licence]!,
 });
 const release = (slug: string, kind: 'dmg' | 'ipa') =>
-  F[slug]!.release ? { version: F[slug]!.release!, kind } : null;
+  F[slug]!.release
+    ? { version: F[slug]!.release!, kind, date: formatDate(F[slug]!.releasedAt) }
+    : null;
 const osText = (slug: string) => `${F[slug]!.minOs.replace('.0', '')} or later`;
 
 export const apps: App[] = [
@@ -637,7 +642,9 @@ export const facts = (app: App): { label: string; value: string }[] => [
   ...(app.needs ? [{ label: 'Needs', value: app.needs }] : []),
   {
     label: app.release ? 'Latest release' : 'Status',
-    value: app.release ? app.release.version : 'No published release yet',
+    value: app.release
+      ? [app.release.version, app.release.date].filter(Boolean).join(' · ')
+      : 'No published release yet',
   },
   ...(app.languages ? [{ label: 'Languages', value: app.languages }] : []),
   { label: 'Licence', value: app.licence.name },

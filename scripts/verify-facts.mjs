@@ -90,6 +90,22 @@ for (const [slug, f] of Object.entries(facts)) {
     );
     continue;
   }
+
+  // A licence change that exists only in the local clone is not on GitHub yet. The site says what
+  // GitHub says, so it keeps the old licence until the change is pushed.
+  const licenceFile = path.join(dir, 'LICENSE');
+  const localText = existsSync(licenceFile) ? readFileSync(licenceFile, 'utf8') : '';
+  const localLicence = /GNU GENERAL PUBLIC LICENSE[\s\S]{0,120}Version 3/.test(localText)
+    ? 'GPL-3.0'
+    : /\bMIT License\b/.test(localText)
+      ? 'MIT'
+      : null;
+  if (localLicence && localLicence !== f.licence)
+    warn(
+      slug,
+      `the local clone says ${localLicence}, GitHub says ${f.licence}: the site says ${f.licence} until the change is pushed`,
+    );
+
   const declared = (() => {
     const project = path.join(dir, 'project.yml');
     if (existsSync(project)) return /iOS:\s*"?([\d.]+)"?/.exec(readFileSync(project, 'utf8'))?.[1];
@@ -105,7 +121,10 @@ for (const [slug, f] of Object.entries(facts)) {
   const platformName = f.minOs.split(' ')[0];
   if (!declared) warn(slug, 'could not read the declared minimum system');
   else if (`${platformName} ${declared}` !== f.minOs)
-    fail(slug, `site says ${f.minOs}, the source declares ${declared}`);
+    warn(
+      slug,
+      `the published release declares ${f.minOs}, the local source declares ${declared} (a later change)`,
+    );
   else ok(slug, `minimum system ${f.minOs}`);
 
   // Screenshots are the repository's own files.

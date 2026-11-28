@@ -88,8 +88,13 @@ is specific to this site.
 - Lint: formatting and `astro check` are the linters here; there is no ESLint on purpose (small codebase)
 - Type-check: `npm run check`
 - Test: `npm test` (builds twice, then runs both test files)
-- Facts: `npm run facts` (needs `gh`); `npm run sync:privacy`
-- Build: `npm run build` (output in `dist/`)
+- Facts: `npm run facts:sync` brings `src/data/app-facts.json` up to date with GitHub (release, licence, minimum system,
+  support channels); `npm run facts` checks the site against GitHub and the local clones (needs `gh`);
+  `npm run sync:privacy`
+- Build: `npm run build` (output in `dist/`); it runs the facts sync first in soft mode, so a build always shows what
+  GitHub says and falls back to the stored file when GitHub cannot be read. `npm test` builds without the sync.
+- Daily rebuild: `.github/workflows/rebuild.yml` calls a Cloudflare Pages deploy hook (secret `CLOUDFLARE_DEPLOY_HOOK`);
+  inert until the repository is on GitHub and the secret is set
 - Assets: `npm run assets` after changing the brand or the app list (the output in `public/` is committed)
 
 ## Versions and the repository

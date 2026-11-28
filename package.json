@@ -7,16 +7,17 @@
   "description": "The Tiny Levers website: simple, high-quality apps for Mac, iPhone and iPad.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/sync-facts.mjs --soft && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "assets": "node scripts/make-assets.mjs && node scripts/make-press.mjs",
-    "test": "npm run build && node --test tests/site.test.mjs && npm run build:tracking && node --test tests/tracking.test.mjs",
+    "test": "node --test tests/facts.test.mjs && astro build && node --test tests/site.test.mjs && npm run build:tracking && node --test tests/tracking.test.mjs",
     "sync:privacy": "node scripts/sync-privacy.mjs",
     "facts": "node scripts/verify-facts.mjs",
-    "build:tracking": "PUBLIC_GA_MEASUREMENT_ID=G-TEST000000 PUBLIC_CLARITY_PROJECT_ID=testproj00 PUBLIC_CF_BEACON_TOKEN=testtoken astro build --outDir dist-tracking"
+    "build:tracking": "PUBLIC_GA_MEASUREMENT_ID=G-TEST000000 PUBLIC_CLARITY_PROJECT_ID=testproj00 PUBLIC_CF_BEACON_TOKEN=testtoken astro build --outDir dist-tracking",
+    "facts:sync": "node scripts/sync-facts.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",

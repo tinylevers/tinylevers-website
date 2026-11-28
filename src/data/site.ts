@@ -14,7 +14,6 @@ export const SITE = {
   // A support address for the support pages. Empty: the pages then point to GitHub only.
   supportEmail: '',
   // The date the facts about the apps were last checked against their repositories (npm run facts).
-  factsChecked: '2026-11-28',
 } as const;
 
 export const githubOrgUrl = `https://github.com/${SITE.githubOrg}`;

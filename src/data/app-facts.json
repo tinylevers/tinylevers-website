@@ -6,7 +6,11 @@
     "status": "released",
     "release": "1.1.1",
     "licence": "MIT",
-    "minOs": "iOS 17.0"
+    "minOs": "iOS 17.0",
+    "releasedAt": "2026-11-16",
+    "issues": true,
+    "discussions": true,
+    "archived": false
   },
   "routeline": {
     "repo": "Routeline",
@@ -14,7 +18,11 @@
     "status": "coming-soon",
     "release": null,
     "licence": "MIT",
-    "minOs": "iOS 17.0"
+    "minOs": "iOS 17.0",
+    "releasedAt": null,
+    "issues": true,
+    "discussions": true,
+    "archived": false
   },
   "kitbag": {
     "repo": "Kitbag",
@@ -22,7 +30,11 @@
     "status": "coming-soon",
     "release": null,
     "licence": "MIT",
-    "minOs": "iOS 17.0"
+    "minOs": "iOS 17.0",
+    "releasedAt": null,
+    "issues": true,
+    "discussions": true,
+    "archived": false
   },
   "tapdeck": {
     "repo": "Tapdeck",
@@ -30,7 +42,11 @@
     "status": "released",
     "release": "0.5.0",
     "licence": "MIT",
-    "minOs": "macOS 15.0"
+    "minOs": "macOS 15.0",
+    "releasedAt": "2026-10-17",
+    "issues": true,
+    "discussions": true,
+    "archived": false
   },
   "paddock": {
     "repo": "Paddock",
@@ -38,6 +54,10 @@
     "status": "released",
     "release": "0.1.0",
     "licence": "MIT",
-    "minOs": "macOS 26.0"
+    "minOs": "macOS 26.0",
+    "releasedAt": "2026-10-12",
+    "issues": true,
+    "discussions": true,
+    "archived": false
   }
 }
