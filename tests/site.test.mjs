@@ -322,7 +322,12 @@ test('no tracked text file points into private working folders or local paths', 
   const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
     .split('\n')
     .filter(
-      (f) => f && !/\.(png|jpe?g|webp|ico|svg|woff2?|txt)$/i.test(f) && f !== 'package-lock.json',
+      (f) =>
+        f &&
+        !/\.(png|jpe?g|webp|ico|svg|woff2?|txt)$/i.test(f) &&
+        f !== 'package-lock.json' &&
+        // this file names the patterns it looks for
+        f !== 'tests/site.test.mjs',
     );
   const forbidden = ['Environ' + 'ments/', 'Scra' + 'tch/', '/Us' + 'ers/'];
   for (const file of files) {
