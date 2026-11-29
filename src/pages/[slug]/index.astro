@@ -22,7 +22,11 @@ const platform = platformLabel(app.platform);
 const listPath = app.platform === 'ios' ? '/ios/' : '/mac/';
 
 const phoneShots = app.shots.filter((shot) => shot.device === 'iphone');
-const tabletShots = app.shots.filter((shot) => shot.device !== 'iphone');
+const tabletShots = app.shots.filter((shot) => shot.device.startsWith('ipad'));
+// Mac windows that the hero does not already show.
+const macMore = app.shots.filter(
+  (shot, i) => shot.device === 'mac-window' && !app.heroShots.includes(i),
+);
 const heroShots = app.heroShots.map((k) => app.shots[k]!);
 const more = [
   ...listedApps.filter((a) => a.slug !== app.slug && a.platform === app.platform),
@@ -189,16 +193,39 @@ const jsonLd = [
         )
       }
       {
-        app.hero === 'signal' && (
+        app.hero === 'mac-window' && (
           <div class="hero-visual">
-            <SignalFlow />
+            <div class="device" data-tilt>
+              <Image
+                class="mac-shot"
+                src={heroShots[0]!.image}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 960px) 600px, 92vw"
+                alt={heroShots[0]!.alt}
+                loading="eager"
+              />
+            </div>
           </div>
         )
       }
       {
-        app.hero === 'menubar' && (
+        app.hero === 'menus' && (
           <div class="hero-visual">
-            <MenuBarDemo />
+            <div class="menus">
+              {heroShots.map((shot) => (
+                <figure>
+                  <Image
+                    class="mac-menu"
+                    src={shot.image}
+                    widths={[308, 616]}
+                    sizes="(min-width: 960px) 280px, 44vw"
+                    alt={shot.alt}
+                    loading="eager"
+                  />
+                  <figcaption>{shot.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         )
       }
@@ -244,6 +271,48 @@ const jsonLd = [
                 </li>
               ))}
             </ol>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    macMore.length > 0 && (
+      <section class="section theme-light" aria-labelledby="see-title">
+        <div class="wrap">
+          <h2 id="see-title" class="h2 reveal">
+            See it at work.
+          </h2>
+          <div class="mac-grid reveal d1">
+            {macMore.map((shot) => (
+              <figure>
+                <Image
+                  class="mac-shot flat"
+                  src={shot.image}
+                  widths={[640, 960, 1280]}
+                  sizes="(min-width: 960px) 520px, 92vw"
+                  alt={shot.alt}
+                  loading="lazy"
+                />
+                <figcaption class="muted">{shot.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    app.illustration && (
+      <section class="section theme-dark" aria-labelledby="idea-title">
+        <div class="wrap">
+          <h2 id="idea-title" class="h2 reveal">
+            {app.illustration === 'signal' ? 'How the sound flows.' : 'The icon shows the state.'}
+          </h2>
+          <div class="reveal d1" style="display: grid; place-items: center; margin-top: 40px">
+            {app.illustration === 'signal' ? <SignalFlow /> : <MenuBarDemo />}
           </div>
         </div>
       </section>

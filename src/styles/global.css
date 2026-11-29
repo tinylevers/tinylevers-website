@@ -925,6 +925,53 @@ html:not(.js) .reveal {
   color: #6f747d;
 }
 
+/* ---------- Mac windows and menus ---------- */
+
+.mac-shot {
+  display: block;
+  width: min(100%, 640px);
+  height: auto;
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.55));
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mac-shot.flat {
+  width: 100%;
+  transform: none;
+  filter: drop-shadow(0 28px 44px rgba(0, 0, 0, 0.35));
+}
+.menus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 4vw, 44px);
+  justify-content: center;
+  align-items: flex-start;
+}
+.menus figure {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.mac-menu {
+  width: min(280px, 44vw);
+  height: auto;
+  filter: drop-shadow(0 30px 44px rgba(0, 0, 0, 0.5));
+}
+.menus figcaption {
+  color: var(--fg-muted);
+  font-size: 0.9375rem;
+}
+.mac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 56px 32px;
+  align-items: start;
+  margin-top: 48px;
+}
+.mac-grid figcaption {
+  margin-top: 16px;
+}
+
 /* ---------- app page ---------- */
 
 .app-hero {

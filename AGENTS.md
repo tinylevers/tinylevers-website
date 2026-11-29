@@ -42,8 +42,10 @@ is specific to this site.
   builds or sideloading (the tests fail on those words). Developers are pointed to the README's build steps. The Mac
   apps (Tapdeck, Paddock) are GitHub Releases with a .dmg.
 - The privacy page of each app is the repository's PRIVACY.md, copied unchanged by `npm run sync:privacy`.
-- Mac apps have no screenshots yet; their pages show an illustration, marked "Illustration". Real screenshots and a
-  recording are requested from the Mac thread (`Environments/Claude/Logs/2026-11-28_tiny-levers-mac-thread-request/`).
+- The Mac pages use screenshots the user took (Tapdeck: mixer and the two recording tabs; Paddock: the menu off and on),
+  copied unchanged into `src/assets/apps/<slug>/`. Nothing personal may be visible in them (no other app's name or
+  icon, no user name, no folder names). The drawn "Illustration" sections (signal flow, menu bar icon states) stay
+  below them, marked as illustrations.
 - The site never names another app as a model or competitor, and does not talk about other companies' products
   beyond what an app works with.
 

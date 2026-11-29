@@ -23,18 +23,23 @@ import routelineStop from '../assets/apps/routeline/02-stop-arrivals.png';
 import routelineTrip from '../assets/apps/routeline/03-trip-planner.png';
 import routelineBus from '../assets/apps/routeline/04-bus-stops.png';
 import tapdeckIcon from '../assets/apps/tapdeck/icon.png';
+import tapdeckMixer from '../assets/apps/tapdeck/01-mixer.png';
+import tapdeckRecordScreen from '../assets/apps/tapdeck/02-recording-screen.png';
+import tapdeckRecordAudio from '../assets/apps/tapdeck/03-recording-audio.png';
+import paddockMenuOff from '../assets/apps/paddock/01-menu-off.png';
+import paddockMenuOn from '../assets/apps/paddock/02-menu-on.png';
 import { formatDate } from '../../scripts/facts-core.mjs';
 import factsJson from './app-facts.json';
 
 export type Platform = 'ios' | 'mac';
 export type Status = 'released' | 'coming-soon';
-export type HeroKind = 'phone-demo' | 'phones' | 'fan' | 'signal' | 'menubar';
+export type HeroKind = 'phone-demo' | 'phones' | 'fan' | 'mac-window' | 'menus';
 
 export interface Shot {
   image: ImageMetadata;
   alt: string;
   caption: string;
-  device: 'iphone' | 'ipad-landscape' | 'ipad-portrait';
+  device: 'iphone' | 'ipad-landscape' | 'ipad-portrait' | 'mac-window' | 'mac-menu';
 }
 
 export interface Feature {
@@ -69,6 +74,8 @@ export interface App {
   shots: Shot[];
   /** Which shots the hero shows, by index into `shots`. */
   heroShots: number[];
+  /** An illustration shown further down the page (Mac apps, whose idea is easier to see drawn). */
+  illustration?: 'signal' | 'menubar';
   features: Feature[];
   faq: Faq[];
   /** GitHub repository name inside the organization. */
@@ -489,9 +496,29 @@ export const apps: App[] = [
       "Tapdeck routes audio between Mac apps: capture one app's sound, mix it with other sources, and send it to speakers or virtual devices that act as microphones.",
     accent: '#2f9bd8',
     icon: tapdeckIcon,
-    hero: 'signal',
-    shots: [],
-    heroShots: [],
+    hero: 'mac-window',
+    illustration: 'signal',
+    shots: [
+      {
+        image: tapdeckMixer,
+        alt: 'The Tapdeck mixer: the list of mixes on the left; on the right the sources where the audio comes from, and the outputs where the mix goes, the Mac’s speakers and AirPlay, each with its own level and delay.',
+        caption: 'The mixer: where the audio comes from, and where the mix goes.',
+        device: 'mac-window',
+      },
+      {
+        image: tapdeckRecordScreen,
+        alt: 'The Tapdeck Recording tab set to Screen and audio: what to capture, the video size, codec, quality and frame rate, and the audio source.',
+        caption: 'Record the screen with the sound of a mix.',
+        device: 'mac-window',
+      },
+      {
+        image: tapdeckRecordAudio,
+        alt: 'The Tapdeck Recording tab set to Audio only: which mix to record, the file format and quality, where the file is saved, and a level meter.',
+        caption: 'Or record only the audio of a mix.',
+        device: 'mac-window',
+      },
+    ],
+    heroShots: [0],
     features: [
       {
         title: 'One app, on its own',
@@ -571,9 +598,23 @@ export const apps: App[] = [
       "Paddock is a menu bar app that turns your Mac's shared Ollama server on and off, shows its state at a glance, and always starts it local-only.",
     accent: '#3ac26a',
     icon: paddockIcon,
-    hero: 'menubar',
-    shots: [],
-    heroShots: [],
+    hero: 'menus',
+    illustration: 'menubar',
+    shots: [
+      {
+        image: paddockMenuOff,
+        alt: 'Paddock’s menu with the server off: Turn On Server, the address http://127.0.0.1:11434 to copy, the log, how long models stay loaded, and the login options.',
+        caption: 'Off.',
+        device: 'mac-menu',
+      },
+      {
+        image: paddockMenuOn,
+        alt: 'Paddock’s menu with the server on: since when it has been running, local only on 127.0.0.1 with cloud features off, and Turn Off Server.',
+        caption: 'On: local only, cloud features off.',
+        device: 'mac-menu',
+      },
+    ],
+    heroShots: [0, 1],
     features: [
       {
         title: 'On and off, local-only',

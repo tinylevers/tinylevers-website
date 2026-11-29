@@ -81,8 +81,7 @@ the places in the same document.
 
 ## 7. Open items
 
-- Mac screenshots and a short recording for Tapdeck and Paddock: the pages use an illustration (marked as one) until
-  the real files exist.
+- Mac screenshots are in (Tapdeck, Paddock). A short screen recording of each is still wanted; the pages work without.
 - The GitHub organization is `tinylevers` (renamed from `kosuke-apps` on 2026-11-28; the old address redirects).
   To change it again, change `githubOrg` in `src/data/site.ts`, rebuild, and run `npm run facts` and `npm test`.
 - Routeline and Kitbag have no published release, so their pages say "Coming soon" and link to the repository.
