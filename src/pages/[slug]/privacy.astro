@@ -3,7 +3,7 @@
 // serve as the App Store "Privacy Policy URL".
 import Base from '../../layouts/Base.astro';
 import { listedApps, platformLabel, repoUrl, type App } from '../../data/apps';
-import { SITE } from '../../data/site';
+import { SITE, TRACKING } from '../../data/site';
 
 export function getStaticPaths() {
   return listedApps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
@@ -51,6 +51,14 @@ const platform = platformLabel(app.platform);
         (commit {frontmatter.sourceCommit}). The privacy policy of this website is on
         <a href="/privacy/">its own page</a>.
       </p>
+      {
+        TRACKING.cloudflare === 'auto' && (
+          <p class="notice">
+            This page is part of the website, and the website counts page views without cookies. See
+            the <a href="/privacy/">privacy page of the website</a>.
+          </p>
+        )
+      }
     </div>
   </section>
 </Base>
