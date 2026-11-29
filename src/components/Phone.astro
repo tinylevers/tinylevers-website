@@ -13,6 +13,8 @@ interface Props {
   /** Give every screenshot its description as alt text (otherwise only the first). */
   describeAll?: boolean;
   tilt?: boolean;
+  /** Milliseconds each screen stays when `cycle` is on. */
+  interval?: number;
   class?: string;
 }
 const {
@@ -22,12 +24,17 @@ const {
   sizes = '(min-width: 900px) 300px, 60vw',
   describeAll = false,
   tilt = true,
+  interval = 3200,
   class: extra = '',
 } = Astro.props;
 ---
 
 <div class={`device ${extra}`.trim()} data-tilt={tilt ? '' : undefined}>
-  <div class="phone" data-cycle={cycle && shots.length > 1 ? '' : undefined}>
+  <div
+    class="phone"
+    data-cycle={cycle && shots.length > 1 ? '' : undefined}
+    data-interval={interval}
+  >
     {
       shots.map((shot, i) => (
         <Image

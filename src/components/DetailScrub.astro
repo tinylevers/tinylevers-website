@@ -1,27 +1,35 @@
 ---
-// "Every detail matters. Every detail, considered." as a picture: three keys on a grid, drawn the way a
-// designer checks them. Scrolling drives --p from 0 to 1 and the measurements appear one after another:
-// the gap between the keys, the corner radius, the centring of the glyph, the contrast of the text. The
-// numbers are the drawing's own (the contrast is computed from its two colours). Without JavaScript, or
-// with reduced motion, every measurement is shown.
+// "Every detail matters. Every detail, considered." as a picture: the Tiny Levers mark, drawn the way an icon is
+// built. Scrolling drives --p from 0 to 1: the picture starts as a close-up of the end of the beam and pulls back
+// to the whole icon, and the construction lines appear one after another: the grid, the centre, the circle that
+// passes through both ends of the beam, the curve of each corner, the angle of the beam. Nothing is labelled; the
+// lines are the drawing's own. Without JavaScript, or with reduced motion, the whole drawing is shown.
 import { LINES } from '../data/site';
 
-const KEY = { w: 120, r: 30, gap: 24, y: 150 };
-const xs = [196, 196 + KEY.w + KEY.gap, 196 + 2 * (KEY.w + KEY.gap)];
-const FG = '#f4f4f1';
-const BG = '#1d2025';
-const lum = (hex: string) => {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const [r, g, b] = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-};
-const contrast = (() => {
-  const [hi, lo] = [lum(FG), lum(BG)].sort((a, b) => b - a);
-  return ((hi! + 0.05) / (lo! + 0.05)).toFixed(1);
-})();
-const mid = xs[1]! + KEY.w / 2;
-const midY = KEY.y + KEY.w / 2;
-const glyphs = ['4', '5', '6'];
+// The tile, in a 640 x 400 view.
+const T = { x: 180, y: 60, size: 280, r: 62 };
+const cx = T.x + T.size / 2;
+const cy = T.y + T.size / 2;
+// The mark is drawn in a 30 x 18 box (see LeverMark.astro); scale it and put its centre on the tile's centre.
+const S = 7.2;
+const tx = cx - 15 * S;
+const ty = cy - 11.1 * S;
+const pt = (x: number, y: number) => [tx + x * S, ty + y * S] as const;
+const [bx0, by0] = pt(2, 11.5);
+const [bx1, by1] = pt(28, 5);
+const [ax, ay] = pt(15, 8.25); // where the beam rests on the fulcrum
+const radius = Math.hypot(bx1 - ax, by1 - ay); // the same distance to both ends of the beam
+const angle = Math.atan2(by0 - by1, bx1 - bx0); // the beam's angle to the horizontal
+const arcR = 74;
+const arcX = ax + arcR * Math.cos(angle);
+const arcY = ay - arcR * Math.sin(angle);
+const grid = Array.from({ length: 9 }, (_, i) => i * (T.size / 8));
+const corners = [
+  [T.x + T.r, T.y + T.r],
+  [T.x + T.size - T.r, T.y + T.r],
+  [T.x + T.r, T.y + T.size - T.r],
+  [T.x + T.size - T.r, T.y + T.size - T.r],
+] as const;
 ---
 
 <section class="scrub detail theme-dark" data-scrub aria-labelledby="detail-title">
@@ -34,80 +42,57 @@ const glyphs = ['4', '5', '6'];
     </div>
     <svg
       class="detail-svg"
-      viewBox="130 70 640 290"
+      viewBox="0 0 640 400"
       role="img"
-      aria-label="Three keys on a grid, with their measurements drawn: the 24 unit gap between them, the 30 unit corner radius, the glyph centred in the key, and the contrast ratio of its text."
+      aria-label="The Tiny Levers mark drawn with its construction lines: a grid, the centre, a circle through both ends of the beam, the curve of the corners and the angle of the beam."
     >
-      <defs>
-        <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-          <path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-width="1"></path>
-        </pattern>
-      </defs>
-      <rect class="d-grid" x="0" y="0" width="800" height="400" fill="url(#grid)"></rect>
+      <g class="d-zoom" style={`transform-origin: ${bx0}px ${by0}px`}>
+        <clipPath id="tile-clip">
+          <rect x={T.x} y={T.y} width={T.size} height={T.size} rx={T.r}></rect>
+        </clipPath>
+        <rect class="d-tile" x={T.x} y={T.y} width={T.size} height={T.size} rx={T.r}></rect>
 
-      {
-        xs.map((x, i) => (
-          <g>
-            <rect class="d-key" x={x} y={KEY.y} width={KEY.w} height={KEY.w} rx={KEY.r} />
-            <text
-              class="d-glyph"
-              x={x + KEY.w / 2}
-              y={KEY.y + KEY.w / 2}
-              text-anchor="middle"
-              dominant-baseline="central"
-            >
-              {glyphs[i]}
-            </text>
-          </g>
-        ))
-      }
+        <g class="d-a1" clip-path="url(#tile-clip)">
+          {
+            grid.map((g) => (
+              <path
+                class="d-grid"
+                d={`M${T.x + g} ${T.y}V${T.y + T.size}M${T.x} ${T.y + g}H${T.x + T.size}`}
+              />
+            ))
+          }
+        </g>
 
-      <g class="d-a1">
-        <path
-          class="d-guide"
-          d={`M${xs[0]! + KEY.w} ${KEY.y + KEY.w + 10}V${KEY.y + KEY.w + 56}M${xs[1]!} ${KEY.y + KEY.w + 10}V${KEY.y + KEY.w + 56}`}
-        ></path>
-        <path class="d-dim" d={`M${xs[0]! + KEY.w} ${KEY.y + KEY.w + 44}H${xs[1]!}`}></path>
-        <text
-          class="d-label"
-          x={xs[0]! + KEY.w + KEY.gap / 2}
-          y={KEY.y + KEY.w + 76}
-          text-anchor="middle">{KEY.gap}</text
-        >
-      </g>
+        <g class="d-mark" transform={`translate(${tx} ${ty}) scale(${S})`}>
+          <path
+            d="M2 11.5 28 5"
+            stroke="#f4f4f1"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            fill="none"></path>
+          <path d="M15 8.7 19.4 17.2h-8.8L15 8.7Z" fill="#f5a524"></path>
+        </g>
 
-      <g class="d-a2">
-        <circle class="d-guide" cx={xs[0]! + KEY.r} cy={KEY.y + KEY.r} r={KEY.r}></circle>
-        <path
-          class="d-dim"
-          d={`M${xs[0]! + KEY.r} ${KEY.y + KEY.r}L${xs[0]! + KEY.r - KEY.r * 0.707} ${KEY.y + KEY.r - KEY.r * 0.707}`}
-        ></path>
-        <text class="d-label" x={xs[0]! - 6} y={KEY.y - 12} text-anchor="end">r {KEY.r}</text>
-      </g>
-
-      <g class="d-a3">
-        <path
-          class="d-guide"
-          d={`M${xs[1]! - 18} ${midY}H${xs[1]! + KEY.w + 18}M${mid} ${KEY.y - 18}V${KEY.y + KEY.w + 18}`}
-        ></path>
-        <circle class="d-dot" cx={mid} cy={midY} r="4"></circle>
-        <text class="d-label" x={mid} y={KEY.y - 28} text-anchor="middle">centred</text>
-      </g>
-
-      <g class="d-a4">
-        <path
-          class="d-dim"
-          d={`M${xs[2]! + KEY.w / 2 + 26} ${midY - 24}L${xs[2]! + KEY.w + 40} ${KEY.y - 30}`}
-        ></path>
-        <rect class="d-chip" x={xs[2]! + KEY.w + 40} y={KEY.y - 52} width="104" height="44" rx="12"
-        ></rect>
-        <text
-          class="d-label chip-text"
-          x={xs[2]! + KEY.w + 92}
-          y={KEY.y - 30}
-          text-anchor="middle"
-          dominant-baseline="central">{contrast} : 1</text
-        >
+        <g class="d-a2">
+          <path
+            class="d-guide"
+            d={`M${T.x - 24} ${cy}H${T.x + T.size + 24}M${cx} ${T.y - 24}V${T.y + T.size + 24}`}
+          ></path>
+        </g>
+        <g class="d-a3">
+          <circle class="d-guide" cx={ax} cy={ay} r={radius}></circle>
+          <circle class="d-dot" cx={bx0} cy={by0} r="4.5"></circle>
+          <circle class="d-dot" cx={bx1} cy={by1} r="4.5"></circle>
+          <circle class="d-dot" cx={ax} cy={ay} r="4.5"></circle>
+        </g>
+        <g class="d-a4">
+          {corners.map(([x, y]) => <circle class="d-guide" cx={x} cy={y} r={T.r} />)}
+        </g>
+        <g class="d-a5">
+          <path class="d-guide" d={`M${ax - radius - 22} ${ay}H${ax + radius + 22}`}></path>
+          <path class="d-dim" d={`M${ax + arcR} ${ay}A${arcR} ${arcR} 0 0 0 ${arcX} ${arcY}`}
+          ></path>
+        </g>
       </g>
     </svg>
   </div>

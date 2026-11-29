@@ -1,29 +1,25 @@
 ---
-// Mantissa's idea in one card: type a sum, get the exact answer. The examples are the ones in the
-// app's README (the answers are the ones the app gives). The first one is in the HTML; the script types the others in turn (src/scripts/site.ts).
+// What the hero phone shows, typed out: the card follows the screens of the phone beside it, one example per
+// screen and in the same order (heroShots in src/data/apps.ts), so the words and the screenshot always agree.
+// The answers are the ones in the screenshots. The first is in the HTML; the script types the others when the
+// phone changes screen (src/scripts/site.ts).
 const examples = [
-  { input: '√12 + √3', output: '3√3' },
-  { input: '∫ x eˣ dx', output: '(x − 1)eˣ + C' },
-  { input: 'lim (1 + 1/x)ˣ', output: 'e' },
-  { input: 'Σ 1/k²', output: 'π²/6' },
-  { input: '[[1, 2], [3, 4]]⁻¹', output: '[[−2, 1], [3/2, −1/2]]' },
-  { input: 'sin x = 1/2', output: 'x = π/6 + 2πn,  x = 5π/6 + 2πn' },
+  { input: '∫ x eˣ dx', output: 'xeˣ − eˣ + C' },
+  { input: 'sin(x) = 1/2', output: 'x = π/6 + 2πn,  x = 5π/6 + 2πn' },
+  {
+    input: '[[2, 1, 0], [1, 3, 1], [0, 1, 4]]⁻¹',
+    output: '[[11/18, −2/9, 1/18], [−2/9, 4/9, −1/9], [1/18, −1/9, 5/18]]',
+  },
+  { input: 'stats(2, 4, 4, 4, 5, 5, 7, 9)', output: 'mean 5,  sample standard deviation 4√14/7' },
 ];
 ---
 
-<button
-  type="button"
-  class="demo-card"
-  data-demo
-  data-examples={JSON.stringify(examples)}
-  aria-label="Exact answers: show another example"
->
+<div class="demo-card" data-demo data-examples={JSON.stringify(examples)} aria-hidden="true">
   <span class="in" data-demo-in
     >{examples[0]!.input}<span class="caret" aria-hidden="true"></span></span
   >
   <span class="out" data-demo-out style="display: block">{examples[0]!.output}</span>
-  <span class="hint" style="display: block">Tap for another</span>
-</button>
+</div>
 <ul class="sr-only">
   {
     examples.map((e) => (

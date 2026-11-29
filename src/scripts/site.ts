@@ -184,11 +184,13 @@ function setupCycle() {
       shots[index]?.classList.remove('active');
       index = (index + 1) % shots.length;
       shots[index]?.classList.add('active');
+      phone.dispatchEvent(new CustomEvent('cyclechange', { bubbles: true, detail: { index } }));
     };
+    const every = Number(phone.dataset.interval) || 3200;
     whileVisible(
       phone,
       () => {
-        timer ??= window.setInterval(step, 3200);
+        timer ??= window.setInterval(step, every);
       },
       () => {
         window.clearInterval(timer);
@@ -196,6 +198,102 @@ function setupCycle() {
       },
     );
   });
+}
+
+/* ---------- smooth menus and accordions ---------- */
+
+const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+
+/** The phone menu: the sheet fades in and its rows rise one after another; closing is quicker. */
+function setupMobileMenu() {
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+  const sheet = menu?.querySelector<HTMLElement>('.mobile-sheet');
+  const summary = menu?.querySelector('summary');
+  if (!menu || !sheet || !summary || reduceMotion) return;
+  let running: Animation | null = null;
+  const toggle = () => {
+    running?.cancel();
+    if (!menu.open) {
+      menu.open = true;
+      running = sheet.animate(
+        [
+          { opacity: 0, transform: 'translateY(-14px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 300, easing: EASE },
+      );
+      sheet.querySelectorAll('li').forEach((li, i) =>
+        li.animate(
+          [
+            { opacity: 0, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 360, delay: 60 + i * 28, easing: EASE, fill: 'backwards' },
+        ),
+      );
+    } else {
+      running = sheet.animate(
+        [
+          { opacity: 1, transform: 'none' },
+          { opacity: 0, transform: 'translateY(-10px)' },
+        ],
+        { duration: 180, easing: 'ease-in' },
+      );
+      running.onfinish = () => {
+        menu.open = false;
+      };
+    }
+  };
+  summary.addEventListener('click', (event) => {
+    event.preventDefault();
+    toggle();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.open) toggle();
+  });
+}
+
+/** Questions and the panels of an app page open and close by height instead of snapping. */
+function setupAccordions() {
+  if (reduceMotion) return;
+  document
+    .querySelectorAll<HTMLDetailsElement>('.faq details, details.panel-card')
+    .forEach((details) => {
+      const summary = details.querySelector('summary');
+      if (!summary) return;
+      let running: Animation | null = null;
+      const finish = (open: boolean) => {
+        details.open = open;
+        details.style.overflow = '';
+        running = null;
+      };
+      summary.addEventListener('click', (event) => {
+        event.preventDefault();
+        running?.cancel();
+        const from = details.offsetHeight;
+        details.style.overflow = 'hidden';
+        if (!details.open) {
+          details.open = true;
+          const to = details.offsetHeight;
+          running = details.animate(
+            { height: [`${from}px`, `${to}px`] },
+            { duration: 340, easing: EASE },
+          );
+          running.onfinish = () => finish(true);
+          running.oncancel = () => (details.style.overflow = '');
+        } else {
+          details.open = false;
+          const to = details.offsetHeight;
+          details.open = true;
+          running = details.animate(
+            { height: [`${from}px`, `${to}px`] },
+            { duration: 280, easing: EASE },
+          );
+          running.onfinish = () => finish(false);
+          running.oncancel = () => (details.style.overflow = '');
+        }
+      });
+    });
 }
 
 /* ---------- the small demos ---------- */
@@ -212,47 +310,26 @@ function setupExactDemo() {
   caret.className = 'caret';
   caret.setAttribute('aria-hidden', 'true');
   let run = 0;
-  let index = 0;
-  let visible = false;
 
+  // The card follows the phone: when the phone shows its next screen, the card types that screen's example.
   const play = async (at: number) => {
     const mine = ++run;
-    const example = examples[at]!;
+    const example = examples[at % examples.length]!;
     output.style.opacity = '0';
     const chars = Array.from(example.input);
     for (let c = 0; c <= chars.length; c++) {
       if (mine !== run) return;
       input.textContent = chars.slice(0, c).join('');
       input.appendChild(caret);
-      await sleep(70);
+      await sleep(45);
     }
     if (mine !== run) return;
     output.textContent = example.output;
     output.style.opacity = '1';
-    await sleep(2800);
-    if (mine === run && visible) {
-      index = (at + 1) % examples.length;
-      void play(index);
-    }
   };
-
-  card.addEventListener('click', () => {
-    index = (index + 1) % examples.length;
-    void play(index);
+  document.addEventListener('cyclechange', (event) => {
+    void play((event as CustomEvent<{ index: number }>).detail.index);
   });
-  whileVisible(
-    card,
-    () => {
-      if (!visible) {
-        visible = true;
-        void play(index);
-      }
-    },
-    () => {
-      visible = false;
-      run++;
-    },
-  );
 }
 
 function setupMenuBar() {
@@ -290,6 +367,8 @@ function setupMenuBar() {
 setupReveal();
 setupHero();
 setupScrub();
+setupMobileMenu();
+setupAccordions();
 setupShowcase();
 setupTilt();
 setupCycle();

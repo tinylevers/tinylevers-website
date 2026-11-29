@@ -750,7 +750,6 @@ html:not(.js) .reveal {
   background: var(--bg-2);
   border: 1px solid var(--line);
   color: var(--fg-muted);
-  font: normal clamp(11px, 2vmin, 17px) var(--mono);
   opacity: var(--o);
   transform: scale(calc(1 - (1 - var(--o)) * 0.5));
 }
@@ -763,67 +762,69 @@ html:not(.js) .reveal {
   transform: scale(calc(1 + var(--p) * 1.7));
   box-shadow: 0 0 calc(var(--p) * 90px) color-mix(in srgb, var(--amber) 60%, transparent);
 }
+.less-stage i > svg {
+  width: 46%;
+  height: auto;
+}
 .less-stage i.keep svg {
   width: 62%;
   height: auto;
 }
 
-/* Detail: the measurements of three keys appear one after another. */
+/* Detail: the mark pulls back from a close-up and its construction lines appear one after another. */
 .detail-svg {
   align-self: center;
-  width: min(100%, 900px);
+  width: min(100%, 760px);
   height: auto;
-  max-height: 56svh;
-  color: var(--fg);
-  font-family: var(--mono);
+  max-height: 58svh;
+  overflow: visible;
 }
-.d-grid {
-  color: rgba(255, 255, 255, 0.1);
-  opacity: clamp(0, calc(var(--p) * 6), 1);
+.d-zoom {
+  transform-box: view-box;
+  transform: scale(calc(1 + (1 - clamp(0, var(--p) / 0.55, 1)) * 4.2));
 }
-.d-key {
-  fill: #1d2025;
-  stroke: rgba(255, 255, 255, 0.28);
+.d-tile {
+  fill: #14161a;
+  stroke: rgba(255, 255, 255, 0.22);
   stroke-width: 1.5;
 }
-.d-glyph {
-  fill: #f4f4f1;
-  font: 600 52px var(--font);
-}
+.d-grid,
 .d-guide,
 .d-dim {
   fill: none;
-  stroke: var(--amber);
-  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.d-grid {
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1;
 }
 .d-guide {
-  stroke-dasharray: 4 5;
-  opacity: 0.8;
+  stroke: var(--amber);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 6;
+  opacity: 0.85;
+}
+.d-dim {
+  stroke: var(--amber);
+  stroke-width: 2;
 }
 .d-dot {
   fill: var(--amber);
 }
-.d-label {
-  fill: var(--amber);
-  font-size: 19px;
-  letter-spacing: 0.04em;
-}
-.d-chip {
-  fill: color-mix(in srgb, var(--amber) 16%, #0b0c0e);
-  stroke: var(--amber);
-  stroke-width: 1.5;
-}
 .d-a1 {
-  opacity: clamp(0, calc((var(--p) - 0.1) * 8), 1);
+  opacity: clamp(0, calc((var(--p) - 0.12) * 7), 1);
 }
 .d-a2 {
-  opacity: clamp(0, calc((var(--p) - 0.32) * 8), 1);
+  opacity: clamp(0, calc((var(--p) - 0.3) * 7), 1);
 }
 .d-a3 {
-  opacity: clamp(0, calc((var(--p) - 0.54) * 8), 1);
+  opacity: clamp(0, calc((var(--p) - 0.46) * 7), 1);
 }
 .d-a4 {
-  opacity: clamp(0, calc((var(--p) - 0.76) * 8), 1);
+  opacity: clamp(0, calc((var(--p) - 0.62) * 7), 1);
+}
+.d-a5 {
+  opacity: clamp(0, calc((var(--p) - 0.78) * 7), 1);
 }
 
 /* ---------- principles ---------- */
@@ -1110,21 +1111,21 @@ html:not(.js) .reveal {
   z-index: 3;
   left: 0;
   bottom: 4%;
-  width: min(300px, 72vw);
-  padding: 20px 22px;
+  width: min(340px, 78vw);
+  padding: 18px 22px;
   border-radius: 22px;
   background: rgba(20, 22, 26, 0.88);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7);
-  cursor: pointer;
 }
 .demo-card .in {
   font-family: var(--mono);
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   color: #d8dadf;
-  min-height: 1.6em;
+  min-height: 2.8em;
+  overflow-wrap: anywhere;
 }
 .demo-card .caret {
   display: inline-block;
@@ -1139,11 +1140,12 @@ html:not(.js) .reveal {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 1.9rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 1.25rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
   color: #fff;
-  min-height: 2.4rem;
+  min-height: 5.4rem;
+  overflow-wrap: anywhere;
   transition: opacity 0.4s ease;
 }
 .demo-card .hint {
@@ -1819,21 +1821,6 @@ button.demo-card {
 /* ---------- smooth motion: accordions and page changes (progressive: older browsers just switch) ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  :root {
-    interpolate-size: allow-keywords;
-  }
-  .faq details::details-content,
-  .panel-card::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-      content-visibility 0.35s allow-discrete;
-  }
-  .faq details[open]::details-content,
-  .panel-card[open]::details-content {
-    block-size: auto;
-  }
   @view-transition {
     navigation: auto;
   }
