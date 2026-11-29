@@ -3,6 +3,7 @@
 // privately. It can serve as the App Store "Support URL".
 import Base from '../../layouts/Base.astro';
 import Faq from '../../components/Faq.astro';
+import SupportForm from '../../components/SupportForm.astro';
 import {
   listedApps,
   repoUrl,
@@ -83,6 +84,7 @@ const system = app.platform === 'ios' ? 'iOS or iPadOS' : 'macOS';
           <p class="more">Report privately</p>
         </a>
       </div>
+      <SupportForm app={app.slug} />
       {
         SITE.supportEmail && (
           <p class="prose">

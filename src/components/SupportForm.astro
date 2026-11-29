@@ -1,0 +1,97 @@
+---
+// The support form: a message goes to the developer by e-mail through functions/api/support.js, so no
+// e-mail address is published. Shown only when the Turnstile site key is set (see src/data/site.ts).
+import { SUPPORT_FORM, supportFormOn } from '../data/site';
+import { listedApps } from '../data/apps';
+
+interface Props {
+  /** The app the page is about; without it the visitor chooses. */
+  app?: string;
+}
+const { app } = Astro.props;
+---
+
+{
+  supportFormOn && (
+    <>
+      <form class="support-form" method="post" action="/api/support" data-support-form>
+        <h2 class="h2" style="margin-top: 0">
+          Write to us.
+        </h2>
+        {app ? (
+          <input type="hidden" name="app" value={app} />
+        ) : (
+          <label>
+            <span>About</span>
+            <select name="app">
+              <option value="">Something else</option>
+              {listedApps.map((a) => (
+                <option value={a.slug}>{a.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          <span>Message</span>
+          <textarea name="message" rows="6" required minlength="10" maxlength="4000" />
+        </label>
+        <label>
+          <span>Your e-mail, only if you want a reply</span>
+          <input type="email" name="reply" maxlength="200" autocomplete="email" />
+        </label>
+        <div class="two">
+          <label>
+            <span>App version (optional)</span>
+            <input type="text" name="version" maxlength="40" />
+          </label>
+          <label>
+            <span>iOS or macOS version (optional)</span>
+            <input type="text" name="system" maxlength="60" />
+          </label>
+        </div>
+        <label class="trap" aria-hidden="true">
+          <span>Leave this empty</span>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </label>
+        <div class="cf-turnstile" data-sitekey={SUPPORT_FORM.turnstileKey} data-theme="auto" />
+        <button class="btn btn-primary" type="submit">
+          Send
+        </button>
+        <p class="form-status" role="status" aria-live="polite" data-form-status />
+        <p class="form-note">
+          Your message is e-mailed to the developer and is not stored on this site. An e-mail
+          address is used only to reply. Cloudflare Turnstile checks that you are a person; see the{' '}
+          <a href="/privacy/">privacy policy</a>.
+        </p>
+      </form>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+    </>
+  )
+}
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-support-form]');
+  const status = form?.querySelector<HTMLElement>('[data-form-status]');
+  const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!status || !button) return;
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const data = Object.fromEntries(new FormData(form).entries());
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const result = (await response.json()) as { ok: boolean; message: string };
+      status.textContent = result.message;
+      if (result.ok) form.reset();
+    } catch {
+      status.textContent = 'The message could not be sent. Please try again later.';
+    }
+    button.disabled = false;
+    (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+  });
+</script>

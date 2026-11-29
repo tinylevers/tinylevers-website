@@ -1,7 +1,8 @@
 // Progressive enhancement for the site. Every page is complete HTML without this file; the script
-// only adds motion: the hero lever, reveals on scroll, the pinned app deck, the sticky screen
+// only adds motion: the hero lever, the lever toy, reveals on scroll, the sticky screen
 // showcase, tilting devices, cycling screens and the small demos. Measurement lives in consent.ts.
 import './consent';
+import { formatRatio, toyState } from '../lib/lever';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -105,61 +106,46 @@ function setupHero() {
   update();
 }
 
-/* ---------- the pinned app deck on the home page ---------- */
+/* ---------- the lever toy: move the fulcrum ---------- */
 
-function setupDeck() {
-  const deck = document.querySelector<HTMLElement>('[data-deck]');
-  const pin = deck?.querySelector<HTMLElement>('.deck-pin');
-  if (!deck || !pin || reduceMotion) return;
-  const slides = Array.from(deck.querySelectorAll<HTMLElement>('[data-slide]'));
-  const glows = Array.from(deck.querySelectorAll<HTMLElement>('[data-glow]'));
-  const dots = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-dot]'));
-  const n = slides.length;
-  const pinned = () => getComputedStyle(pin).position === 'sticky';
-  const range = () => Math.max(1, deck.offsetHeight - window.innerHeight);
+function setupToy() {
+  const root = document.querySelector<HTMLElement>('[data-toy]');
+  const range = root?.querySelector<HTMLInputElement>('[data-toy-range]');
+  const beam = root?.querySelector<SVGElement>('[data-toy-beam]');
+  const fulcrum = root?.querySelector<SVGElement>('[data-toy-fulcrum]');
+  const effort = root?.querySelector<SVGElement>('[data-toy-effort]');
+  const load = root?.querySelector<SVGElement>('[data-toy-load]');
+  const readout = root?.querySelector<HTMLElement>('[data-toy-ratio]');
+  const svg = root?.querySelector<SVGSVGElement>('svg[data-geo]');
+  if (!root || !range || !beam || !fulcrum || !effort || !load || !readout || !svg) return;
+  const py = JSON.parse(svg.dataset.geo ?? '{}').py as number;
 
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    if (!pinned()) {
-      slides.forEach((s) => {
-        s.style.removeProperty('--a');
-        s.style.removeProperty('--t');
-        s.removeAttribute('inert');
-        s.classList.remove('on');
-      });
-      return;
-    }
-    const p = clamp(-deck.getBoundingClientRect().top / range());
-    const pos = p * (n - 1);
-    const active = clamp(Math.round(pos), 0, n - 1);
-    slides.forEach((slide, k) => {
-      const a = clamp(1.35 - Math.abs(pos - k) * 1.8);
-      slide.style.setProperty('--a', a.toFixed(3));
-      // The words leave faster than the picture, so two slides never show text on top of each other.
-      slide.style.setProperty('--t', clamp((0.45 - Math.abs(pos - k)) * 5).toFixed(3));
-      glows[k]?.style.setProperty('--a', a.toFixed(3));
-      slide.classList.toggle('on', k === active);
-      if (k === active) slide.removeAttribute('inert');
-      else slide.setAttribute('inert', '');
-    });
-    dots.forEach((dot, k) => dot.setAttribute('aria-current', k === active ? 'true' : 'false'));
+  const draw = (fraction: number) => {
+    const st = toyState(fraction);
+    beam.setAttribute('transform', `rotate(${st.angle.toFixed(3)} ${st.px.toFixed(1)} ${py})`);
+    fulcrum.setAttribute('transform', `translate(${st.px.toFixed(1)} 0)`);
+    effort.setAttribute(
+      'transform',
+      `translate(${st.effort.x.toFixed(1)} ${st.effort.y.toFixed(1)})`,
+    );
+    load.setAttribute('transform', `translate(${st.load.x.toFixed(1)} ${st.load.y.toFixed(1)})`);
+    readout.textContent = formatRatio(st.ratio);
   };
-  const request = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(update);
-    }
+
+  // Ease toward the slider so that the beam swings instead of jumping.
+  let current = Number(range.value) / 100;
+  let frame = 0;
+  const follow = () => {
+    const target = Number(range.value) / 100;
+    current += (target - current) * (reduceMotion ? 1 : 0.22);
+    if (Math.abs(target - current) < 0.0004) current = target;
+    draw(current);
+    frame = current === target ? 0 : requestAnimationFrame(follow);
   };
-  window.addEventListener('scroll', request, { passive: true });
-  window.addEventListener('resize', request);
-  dots.forEach((dot, k) =>
-    dot.addEventListener('click', () => {
-      const top = deck.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + (k / Math.max(1, n - 1)) * range(), behavior: 'smooth' });
-    }),
-  );
-  update();
+  range.addEventListener('input', () => {
+    if (!frame) frame = requestAnimationFrame(follow);
+  });
+  draw(current);
 }
 
 /* ---------- sticky screen showcase on app pages ---------- */
@@ -321,7 +307,7 @@ function setupMenuBar() {
 
 setupReveal();
 setupHero();
-setupDeck();
+setupToy();
 setupShowcase();
 setupTilt();
 setupCycle();

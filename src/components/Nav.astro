@@ -32,8 +32,8 @@ const current = (href: string) =>
               </a>
               <div class="panel">
                 <ul>
-                  {group.apps.map((app) => (
-                    <li>
+                  {group.apps.map((app, i) => (
+                    <li style={`--i: ${i}`}>
                       <a href={`/${app.slug}/`}>
                         <Image
                           src={app.icon}

@@ -9,9 +9,11 @@ import { SITE_URL, load, textOf, walk } from './helpers.mjs';
 
 const { dist, pages } = load('dist-tracking');
 const page = (urlPath) => pages.find((p) => p.urlPath === urlPath);
+// An app's own privacy policy carries no measurement on purpose (the app collects nothing).
+const measured = pages.filter((p) => !/^\/[a-z]+\/privacy\/$/.test(p.urlPath) || p.urlPath === '/');
 
 test('every page carries the consent banner once, with the tool ids', () => {
-  for (const p of pages) {
+  for (const p of measured) {
     assert.equal(
       (p.html.match(/data-consent-banner/g) || []).length,
       1,
@@ -30,7 +32,7 @@ test('every page carries the consent banner once, with the tool ids', () => {
 });
 
 test('Consent Mode defaults to denied, before the Google tag loads', () => {
-  for (const p of pages) {
+  for (const p of measured) {
     const head = p.html.slice(0, p.html.indexOf('</head>'));
     const defaults = head.indexOf("'consent'");
     const loader = head.indexOf('googletagmanager.com/gtag/js');
@@ -46,14 +48,14 @@ test('Consent Mode defaults to denied, before the Google tag loads', () => {
 });
 
 test('only the allowed measurement hosts are loaded', () => {
-  for (const p of pages) {
+  for (const p of measured) {
     for (const [, url] of p.html.matchAll(
       /<(?:script|img|link|iframe)\b[^>]*\b(?:src|href)="(https?:\/\/[^"]*)"/g,
     )) {
       if (url.startsWith(SITE_URL)) continue;
       assert.match(
         url,
-        /^https:\/\/(www\.googletagmanager\.com|static\.cloudflareinsights\.com)\//,
+        /^https:\/\/(www\.googletagmanager\.com|static\.cloudflareinsights\.com|challenges\.cloudflare\.com)\//,
         `${p.urlPath}: unexpected host ${url}`,
       );
     }
@@ -97,12 +99,39 @@ test('the policy pages describe the tools that are on', () => {
 
 test('the events the site sends are named on the pages that trigger them', () => {
   const home = page('/').html;
-  assert.ok(home.includes('data-track="deck_open"'), 'home deck links');
   assert.ok(home.includes('data-track="card_open"'), 'home card links');
   const mantissa = page('/mantissa/').html;
   assert.ok(mantissa.includes('data-track="download"'), 'download button');
   assert.ok(
     page('/routeline/').html.includes('data-track="github_repo"'),
     'GitHub button of an unreleased app',
+  );
+});
+
+test('the support form appears with its key, mails nobody an address, and the app privacy pages carry no measurement', () => {
+  for (const slug of ['mantissa', 'routeline', 'kitbag', 'tapdeck', 'paddock']) {
+    const support = page(`/${slug}/support/`).html;
+    assert.ok(support.includes('class="support-form"'), `${slug} support page has the form`);
+    assert.ok(support.includes('data-sitekey="1x00000000000000000000AA"'), 'Turnstile key');
+    assert.ok(support.includes('action="/api/support"'), 'form posts to the function');
+    assert.ok(!/mailto:/.test(support), `${slug} support page shows no e-mail address`);
+
+    const privacy = page(`/${slug}/privacy/`).html;
+    for (const word of [
+      'googletagmanager',
+      'clarity.ms',
+      'cloudflareinsights',
+      'data-consent-banner',
+      'gtag(',
+    ]) {
+      assert.ok(
+        !privacy.includes(word),
+        `${slug} privacy page must carry no measurement (${word})`,
+      );
+    }
+  }
+  assert.ok(
+    page('/privacy/').html.includes('Support form'),
+    'site privacy policy describes the form',
   );
 });

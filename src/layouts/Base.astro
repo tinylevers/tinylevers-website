@@ -19,6 +19,8 @@ interface Props {
   jsonLd?: object[];
   isHome?: boolean;
   noindex?: boolean;
+  /** False on pages that must carry no measurement at all (an app's own privacy policy). */
+  measure?: boolean;
 }
 
 const {
@@ -29,6 +31,7 @@ const {
   jsonLd = [],
   isHome = false,
   noindex = false,
+  measure = true,
 } = Astro.props;
 
 const fullTitle = isHome ? title : `${title} | ${SITE.name}`;
@@ -80,7 +83,7 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     {bing && <meta name="msvalidate.01" content={bing} />}
 
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
-    <Analytics />
+    {measure && <Analytics />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -88,8 +91,8 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <main id="main">
       <slot />
     </main>
-    <Footer />
-    <Consent />
+    <Footer settings={measure} />
+    {measure && <Consent />}
     <script>
       import '../scripts/site.ts';
     </script>

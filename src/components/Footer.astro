@@ -1,6 +1,12 @@
 ---
 import { SITE, githubOrgUrl, trackingOn } from '../data/site';
 import { appsFor } from '../data/apps';
+
+interface Props {
+  /** Show the cookie settings button (off on pages without measurement). */
+  settings?: boolean;
+}
+const { settings = true } = Astro.props;
 ---
 
 <footer class="site-footer">
@@ -49,7 +55,7 @@ import { appsFor } from '../data/apps';
           <li><a href="/terms/">Terms of use</a></li>
           <li><a href="/sitemap/">Sitemap</a></li>
           {
-            trackingOn && (
+            trackingOn && settings && (
               <li>
                 <button type="button" class="linklike" data-consent-open>
                   Cookie settings

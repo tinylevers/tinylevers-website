@@ -2,7 +2,7 @@
 // The privacy policy of this website. It describes exactly the measurement tools that are switched
 // on in this build (see src/data/site.ts); the apps have their own policies.
 import Base from '../layouts/Base.astro';
-import { SITE, TRACKING, githubOrgUrl } from '../data/site';
+import { SITE, TRACKING, githubOrgUrl, supportFormOn } from '../data/site';
 import { listedApps } from '../data/apps';
 
 const ga = Boolean(TRACKING.ga);
@@ -61,8 +61,11 @@ const updated = '2026-11-28';
 
       <h2 class="h2">What the website collects</h2>
       <p>
-        The site has no accounts, no forms and no comments, so it does not ask you for any personal
-        information. What follows is what is measured while you read it.
+        {
+          supportFormOn
+            ? 'The site has no accounts and no comments. The support form is the only place where you can give personal information, and only if you choose to. What follows is what is measured while you read.'
+            : 'The site has no accounts, no forms and no comments, so it does not ask you for any personal information. What follows is what is measured while you read it.'
+        }
       </p>
 
       <h3>Hosting</h3>
@@ -134,6 +137,23 @@ const updated = '2026-11-28';
             No measurement tool is switched on in this version of the site, so nothing beyond the
             hosting above is collected.
           </p>
+        )
+      }
+
+      {
+        supportFormOn && (
+          <>
+            <h3>Support form</h3>
+            <p>
+              A message sent through the support form is e-mailed to the developer, together with
+              what you add: a name, an e-mail address, and the app and system versions. The site
+              does not store it. The e-mail is delivered through Resend, a mail service, and the
+              form uses Cloudflare Turnstile to check that you are a person; Turnstile receives
+              technical information from your browser for that check. The e-mail address is used
+              only to reply, and the e-mail is kept only as long as it takes to answer and follow
+              up. Please do not write more personal information than the question needs.
+            </p>
+          </>
         )
       }
 

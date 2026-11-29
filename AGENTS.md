@@ -11,9 +11,10 @@ is specific to this site.
   (visits, who reads what), and it provides the URLs the App Store needs (marketing, privacy policy, support).
 - Intended users: people looking for a small, simple app of this kind, people who reach it from the GitHub
   organization, the READMEs and the author's other sites, and App Store visitors.
-- Core journey: land on the home page, pick an app from the deck, the menu or the cards, see what it looks like at a
+- Core journey: land on the home page, pick an app from the menu or the cards, see what it looks like at a
   glance, download from GitHub Releases or read the source.
-- Out of scope: accounts, forms, comments, a blog, paid downloads.
+- Out of scope: accounts, comments, a blog, paid downloads. The only form is the support form (no e-mail address is
+  published).
 
 ## Brand
 
@@ -59,13 +60,14 @@ is specific to this site.
   - `src/assets/apps/<slug>/`: each app's icon and screenshots, copied from its repository.
   - `src/layouts/Base.astro`: head (title, description, canonical, Open Graph, JSON-LD, verification tags, manifest),
     skip link, navigation, footer, consent banner.
-  - `src/components/`: `Nav`, `Footer`, `LeverHero` (scroll-driven lever), `Deck` (the pinned app slides on the home
-    page), `Phone` (device frame with cycling real screenshots and tilt), `ExactDemo` (Mantissa's typing demo),
+  - `src/components/`: `Nav`, `Footer`, `LeverHero` (scroll-driven lever), `LeverToy` (move the fulcrum; geometry in
+    `src/lib/lever.ts`), `SupportForm` (shown only with the Turnstile key; handled by `functions/api/support.js`,
+    rules in `src/lib/support-core.mjs`), `Phone` (device frame with cycling real screenshots and tilt), `ExactDemo` (Mantissa's typing demo),
     `MenuBarDemo` (Paddock), `SignalFlow` (Tapdeck), `Faq`, `AppCard`, `PlatformPage`, `Analytics` (head tags),
     `Consent` (banner), `MenuBarStates`, `LeverMark`.
   - `src/pages/`: `index`, `ios`, `mac`, `[slug]/index` (app), `[slug]/privacy`, `[slug]/support`, `about`,
     `support`, `press`, `privacy`, `cookies`, `terms`, `sitemap`, `404`, `robots.txt.ts`.
-  - `src/scripts/site.ts`: motion (hero lever, deck, reveals, tilt, cycling screens, demos). `src/scripts/consent.ts`:
+  - `src/scripts/site.ts`: motion (hero lever, lever toy, reveals, tilt, cycling screens, demos). `src/scripts/consent.ts`:
     consent and measurement events. Every page is complete HTML without them.
   - `src/styles/global.css`: tokens and all styles. Hero and closing sections are dark; others follow the system
     light or dark setting.
@@ -101,7 +103,7 @@ is specific to this site.
 
 - The site is versioned like the apps: SemVer `0.MINOR.PATCH` in `package.json`, an annotated tag `vX.Y.Z` on the
   commit, minor for new features and pages, patch for fixes and wording. Tags stay local until the repository is
-  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the pinned deck, the
+  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the
   demos, measurement and consent, the legal and support pages, the fact checks and the new content rules.
 - Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is named `tiny-levers`
   (the folder name) and belongs under the apps organization once it is renamed to `tinylevers`. Nothing is pushed,
@@ -114,7 +116,7 @@ is specific to this site.
 2. Add the entry in `src/data/apps.ts` and in `src/data/app-facts.json`, from the app's README and PRIVACY.md.
 3. Add the app to `scripts/make-assets.mjs` and `scripts/sync-privacy.mjs`, then run `npm run assets`,
    `npm run sync:privacy`, `npm run facts` and `npm test`.
-4. The menu, the lists, the deck, the sitemap, the privacy and support pages and the structured data follow from
+4. The menu, the lists, the sitemap, the privacy and support pages and the structured data follow from
    the data.
 
 ## Definition of done

@@ -43,6 +43,26 @@ records heatmaps and sessions only for visitors who accept "Session replay".
 Cloudflare dashboard, Analytics & Logs, Web Analytics, add the site, copy the token into `PUBLIC_CF_BEACON_TOKEN`.
 It counts page views without cookies, so it needs no consent.
 
+## 4b. Support form (no e-mail address on the site)
+
+The support pages can show a form instead of an address. A message goes to a Cloudflare Pages Function
+(`functions/api/support.js`), which checks Cloudflare Turnstile and mails it to you through Resend. All are free.
+
+1. Cloudflare dashboard, Turnstile, add a widget for the site address. Copy the **site key** into
+   `PUBLIC_TURNSTILE_SITE_KEY` (a build variable) and the **secret key** into a Pages secret `TURNSTILE_SECRET`.
+2. resend.com: create an account, then an API key with "sending access". Put it in a Pages secret `RESEND_API_KEY`.
+   Without a domain of your own, Resend lets its own test sender (shown in Resend's quickstart) send only to the
+   e-mail address of the Resend account, so set the Pages secret `SUPPORT_TO` to that address. It is never in the
+   repository or the HTML. Set the variable `SUPPORT_FROM` to that test sender, written as
+   `Tiny Levers <sender address>` (with a domain of your own later, use an address on it).
+3. Redeploy. Send a test message from `/mantissa/support/` and check that it arrives; replies go to the address the
+   visitor typed, if they typed one.
+4. The privacy policy page describes the form only when the site key is set.
+
+App Store Connect: the Support URL is `/<slug>/support/`; App Review contact details (name, e-mail, phone) are
+entered in App Store Connect and are not public. Trader status under the EU Digital Services Act decides whether an
+address, phone number and e-mail are shown publicly on EU product pages (see the answer in the session log).
+
 ## 5. How the consent works
 
 - Google Analytics starts with every kind of storage denied. Visitors from the EEA, the UK and Switzerland, or whose
@@ -66,6 +86,5 @@ the places in the same document.
 - The GitHub organization is still `kosuke-apps`. When it is renamed to `tinylevers`, change `githubOrg` in
   `src/data/site.ts`, rebuild, and run `npm run facts` and `npm test`.
 - Routeline and Kitbag have no published release, so their pages say "Coming soon" and link to the repository.
-- A support e-mail address: `supportEmail` in `src/data/site.ts` is empty, so the support pages point to GitHub
-  only. App Store Connect may ask for a contact address for support.
+- No support e-mail address is published (`supportEmail` stays empty): the support pages use the form above.
 - A Japanese version (`/ja/`) is not built; the structure leaves room for it.

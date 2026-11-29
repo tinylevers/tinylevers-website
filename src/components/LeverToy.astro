@@ -1,0 +1,72 @@
+---
+// The lever toy: the idea behind the name, to be played with. Move the fulcrum and the same push
+// holds up more or less. Without JavaScript this is the finished picture and the slider is hidden.
+import { TOY, formatRatio, toyState } from '../lib/lever';
+
+const s = toyState(TOY.start);
+const f = (n: number) => n.toFixed(1);
+const length = TOY.x1 - TOY.x0;
+---
+
+<figure class="toy" data-toy>
+  <svg
+    class="toy-svg"
+    viewBox="0 0 1000 330"
+    role="img"
+    aria-label="A lever on a movable fulcrum. The same push holds up a heavier load the closer the fulcrum is to the load."
+    data-geo={JSON.stringify(TOY)}
+  >
+    <line class="ground" x1="40" y1={TOY.ground} x2="960" y2={TOY.ground}></line>
+    <g data-toy-fulcrum transform={`translate(${f(s.px)} 0)`}>
+      <polygon
+        class="fulcrum"
+        points={`0,${TOY.py + TOY.beamH / 2} -44,${TOY.ground} 44,${TOY.ground}`}></polygon>
+    </g>
+    <rect
+      class="beam"
+      data-toy-beam
+      x={TOY.x0}
+      y={TOY.py - TOY.beamH / 2}
+      width={length}
+      height={TOY.beamH}
+      rx="7"
+      transform={`rotate(${s.angle.toFixed(3)} ${f(s.px)} ${TOY.py})`}></rect>
+    <g data-toy-effort transform={`translate(${f(s.effort.x)} ${f(s.effort.y)})`}>
+      <circle class="effort" cx="0" cy={-TOY.beamH / 2 - 14} r="14"></circle>
+      <path
+        d="M0 -76 V-50 M-10 -60 L0 -49 L10 -60"
+        stroke="#f5a524"
+        stroke-width="3.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"></path>
+    </g>
+    <g data-toy-load transform={`translate(${f(s.load.x)} ${f(s.load.y)})`}>
+      <rect
+        class="load"
+        x={-TOY.loadW / 2}
+        y={-TOY.loadH}
+        width={TOY.loadW}
+        height={TOY.loadH}
+        rx="18"></rect>
+      <path class="load-mark" d={`M${-TOY.loadW / 4} ${-TOY.loadH / 2} H${TOY.loadW / 4}`}></path>
+    </g>
+  </svg>
+  <figcaption class="toy-controls">
+    <label class="toy-label" for="fulcrum">Move the fulcrum</label>
+    <input
+      id="fulcrum"
+      class="toy-range"
+      type="range"
+      min={Math.round(TOY.min * 100)}
+      max={Math.round(TOY.max * 100)}
+      value={Math.round(TOY.start * 100)}
+      data-toy-range
+    />
+    <p class="toy-read" aria-live="polite">
+      <span>Push <b>1</b></span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span>holds <b data-toy-ratio>{formatRatio(s.ratio)}</b></span>
+    </p>
+  </figcaption>
+</figure>

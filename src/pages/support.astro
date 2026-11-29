@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import SupportForm from '../components/SupportForm.astro';
 import { listedApps } from '../data/apps';
 import { SITE } from '../data/site';
 ---
@@ -34,6 +35,9 @@ import { SITE } from '../data/site';
             </a>
           ))
         }
+      </div>
+      <div style="margin-top: 56px">
+        <SupportForm />
       </div>
       {
         SITE.supportEmail && (

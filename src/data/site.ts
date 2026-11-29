@@ -13,7 +13,6 @@ export const SITE = {
   githubOrg: 'kosuke-apps',
   // A support address for the support pages. Empty: the pages then point to GitHub only.
   supportEmail: '',
-  // The date the facts about the apps were last checked against their repositories (npm run facts).
 } as const;
 
 export const githubOrgUrl = `https://github.com/${SITE.githubOrg}`;
@@ -33,5 +32,12 @@ export const TRACKING = {
   clarity: import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '',
   cloudflare: import.meta.env.PUBLIC_CF_BEACON_TOKEN || '',
 } as const;
+
+// The support form. It is shown only when the Cloudflare Turnstile site key is set (a public key, like the
+// measurement ids); the Pages Function that receives it needs the secrets listed in docs/launch.md.
+export const SUPPORT_FORM = {
+  turnstileKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '',
+} as const;
+export const supportFormOn = Boolean(SUPPORT_FORM.turnstileKey);
 
 export const trackingOn = Boolean(TRACKING.ga || TRACKING.clarity);

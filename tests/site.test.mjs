@@ -290,3 +290,9 @@ test('no placeholder text and no claim the apps cannot back up', () => {
     );
   }
 });
+
+test('without the Turnstile key the support pages show no form, and the app privacy pages have no cookie settings', () => {
+  const support = page('/mantissa/support/').html;
+  assert.ok(!support.includes('class="support-form"'), 'no form without a key');
+  assert.ok(!page('/mantissa/privacy/').html.includes('data-consent-open'), 'no cookie button');
+});

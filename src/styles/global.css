@@ -257,9 +257,6 @@ figure {
   margin: 0;
   padding: 0;
 }
-.menu > li {
-  position: relative;
-}
 .menu > li > a {
   display: flex;
   align-items: center;
@@ -275,29 +272,55 @@ figure {
   color: #ffffff;
 }
 .panel {
-  /* The header has a backdrop-filter, so it is the containing block of its descendants. */
+  /* The header has a backdrop-filter, so it is the containing block of its descendants: the panel
+     spans the header, so no menu item may be positioned (that would shrink it to the item). */
   position: absolute;
   top: var(--header-h);
   left: 0;
   right: 0;
-  background: rgba(11, 12, 14, 0.96);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  /* Solid: a backdrop filter inside the header's own backdrop filter blurs nothing, and the page shows through. */
+  background: #0e0f12;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
   padding: 28px var(--gutter) 36px;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-8px);
+  transform: translateY(-10px);
+  pointer-events: none;
+  /* Closing waits a moment, so a pointer that slips off the edge does not lose the menu. */
   transition:
-    opacity 0.2s ease,
-    transform 0.2s ease,
-    visibility 0.2s;
+    opacity 0.22s ease 0.12s,
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s,
+    visibility 0s linear 0.34s;
 }
 .menu > li:hover .panel,
 .menu > li:focus-within .panel {
   opacity: 1;
   visibility: visible;
   transform: none;
+  pointer-events: auto;
+  transition-delay: 0s, 0s, 0s;
+}
+.panel li {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.menu > li:hover .panel li,
+.menu > li:focus-within .panel li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.32s ease calc(0.04s * var(--i, 0) + 0.05s),
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.04s * var(--i, 0) + 0.05s);
+}
+.panel a {
+  transition: background-color 0.18s ease;
+}
+.menu > li > a {
+  transition: color 0.18s ease;
 }
 .panel ul {
   max-width: 1280px;
@@ -363,6 +386,12 @@ figure {
   }
   .mobile-nav[open] .mobile-sheet {
     display: block;
+    opacity: 1;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
   }
   .mobile-sheet {
     display: none;
@@ -374,6 +403,12 @@ figure {
     overflow-y: auto;
     background: rgba(11, 12, 14, 0.98);
     padding: 20px var(--gutter) 60px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      display 0.3s allow-discrete;
   }
   .mobile-sheet h2 {
     font-size: 0.8125rem;
@@ -665,6 +700,92 @@ html:not(.js) .reveal {
   border-color: var(--accent);
 }
 
+/* ---------- the lever toy ---------- */
+
+.toy {
+  margin: clamp(32px, 6vw, 64px) auto 0;
+  max-width: 920px;
+}
+.toy-svg {
+  width: 100%;
+  height: auto;
+}
+.toy .ground {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.toy .beam {
+  fill: var(--fg);
+}
+.toy .fulcrum {
+  fill: var(--bg-2);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.toy .effort {
+  fill: var(--amber);
+}
+.toy .load {
+  fill: var(--bg-2);
+  stroke: var(--fg-muted);
+  stroke-width: 2;
+}
+.toy .load-mark {
+  stroke: var(--fg-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.toy-controls {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.toy-label {
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.toy-range {
+  width: min(100%, 420px);
+  accent-color: var(--amber);
+  height: 32px;
+  cursor: grab;
+}
+html:not(.js) .toy-range,
+html:not(.js) .toy-label {
+  display: none;
+}
+.toy-read {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.toy-read b {
+  color: var(--fg);
+  font-weight: 650;
+  display: inline-block;
+  min-width: 2ch;
+  text-align: center;
+}
+.toy-read .arrow {
+  color: var(--accent);
+}
+.h2 .soft {
+  color: var(--fg-muted);
+}
+.meaning .lede {
+  max-width: 34ch;
+  margin: 28px auto 0;
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
+  color: var(--fg-muted);
+  text-wrap: balance;
+}
+
 /* ---------- principles ---------- */
 
 .principles {
@@ -684,152 +805,6 @@ html:not(.js) .reveal {
   color: var(--accent);
   font-size: 0.875rem;
   margin-bottom: 14px;
-}
-
-/* ---------- the home deck: one app after another, pinned while you scroll ---------- */
-
-.deck {
-  position: relative;
-  background: var(--ink);
-  color: #f4f4f1;
-  --n: 5;
-}
-.deck-pin {
-  position: relative;
-  overflow: hidden;
-}
-.deck-glows {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.deck-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    55% 60% at 72% 50%,
-    color-mix(in srgb, var(--glow) 38%, transparent),
-    transparent 70%
-  );
-  opacity: 0.55;
-}
-.slide {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px;
-  align-items: center;
-  max-width: 1280px;
-  margin-inline: auto;
-  padding: clamp(56px, 10vw, 96px) var(--gutter);
-}
-.slide-copy {
-  max-width: 30rem;
-}
-.slide-copy .eyebrow {
-  color: var(--glow);
-}
-.slide-title {
-  font-size: clamp(2.5rem, 1rem + 5.2vw, 5.25rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-weight: 700;
-  margin-top: 14px;
-}
-.slide-sub {
-  color: #b9bdc4;
-  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
-  line-height: 1.4;
-  margin-top: 16px;
-  max-width: 28ch;
-}
-.slide-copy .btn-row {
-  margin-top: 28px;
-}
-.slide-copy .btn {
-  color: #f4f4f1;
-  border-color: rgba(255, 255, 255, 0.28);
-}
-.slide-copy .btn-primary {
-  color: #1a1203;
-  border-color: var(--amber);
-}
-.slide-visual {
-  display: grid;
-  place-items: center;
-  min-height: 320px;
-}
-.slide-visual .phone {
-  width: min(250px, 58vw);
-}
-.deck-dots {
-  display: none;
-}
-@media (min-width: 900px) {
-  .slide {
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-  }
-  .slide-visual .phone {
-    width: clamp(220px, 36svh, 310px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html.js .deck {
-    height: calc(100svh + var(--n) * 78svh);
-  }
-  html.js .deck-pin {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-  }
-  html.js .slide {
-    position: absolute;
-    inset: var(--header-h) 0 0 0;
-    margin: auto;
-    height: fit-content;
-    opacity: var(--a, 0);
-    transform: translateY(calc((1 - var(--a, 0)) * 40px)) scale(calc(0.95 + var(--a, 0) * 0.05));
-    pointer-events: none;
-    padding-block: 24px;
-  }
-  html.js .slide.on {
-    pointer-events: auto;
-  }
-  html.js .slide-copy {
-    opacity: var(--t, 1);
-  }
-  html.js .deck-glow {
-    opacity: calc(var(--a, 0) * 0.9);
-  }
-  html.js .deck-dots {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    position: absolute;
-    right: calc(var(--gutter) * 0.5);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 3;
-    list-style: none;
-    padding: 0;
-  }
-  .deck-dots button {
-    width: 10px;
-    height: 10px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.3);
-    cursor: pointer;
-    transition:
-      height 0.3s ease,
-      background 0.3s ease;
-  }
-  .deck-dots button[aria-current='true'] {
-    height: 30px;
-    background: var(--amber);
-  }
 }
 
 /* ---------- devices ---------- */
@@ -1686,25 +1661,123 @@ button.demo-card {
   text-align: left;
   color: inherit;
 }
-.slide::before {
-  content: '';
+
+/* ---------- support form ---------- */
+
+.support-form {
+  display: grid;
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 0 56px;
+}
+.support-form label {
+  display: grid;
+  gap: 6px;
+}
+.support-form label > span {
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+.support-form input,
+.support-form textarea,
+.support-form select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  width: 100%;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.support-form textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+.support-form input:focus,
+.support-form textarea:focus,
+.support-form select:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 30%, transparent);
+}
+.support-form .two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+}
+.support-form .trap {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    50% 60% at 75% 50%,
-    color-mix(in srgb, var(--glow) 30%, transparent),
-    transparent 70%
-  );
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
-.deck-glows {
-  display: none;
+.support-form button {
+  justify-self: start;
 }
+.form-status {
+  min-height: 1.5em;
+  color: var(--fg);
+}
+.form-note {
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+
+/* ---------- smooth motion: accordions and page changes (progressive: older browsers just switch) ---------- */
+
 @media (prefers-reduced-motion: no-preference) {
-  html.js .deck-glows {
-    display: block;
+  :root {
+    interpolate-size: allow-keywords;
   }
-  html.js .slide::before {
-    display: none;
+  .faq details::details-content,
+  .panel-card::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+  .faq details[open]::details-content,
+  .panel-card[open]::details-content {
+    block-size: auto;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  .site-header {
+    view-transition-name: site-header;
+  }
+  ::view-transition-old(root) {
+    animation: 0.18s ease both vt-out;
+  }
+  ::view-transition-new(root) {
+    animation: 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both vt-in;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel li,
+  .mobile-sheet {
+    transition: none;
+  }
+  .panel li {
+    opacity: 1;
+    transform: none;
   }
 }

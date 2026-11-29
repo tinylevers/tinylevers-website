@@ -5,7 +5,7 @@ scroll-driven hero, a menu for iOS and for Mac, and a detailed page for each app
 
 ## Features
 
-- A home page with a lever that moves as you scroll, and a pinned deck that shows each app with its own screens.
+- A home page with a lever that moves as you scroll, a lever you can play with (move the fulcrum), and each app with its own screens.
 - Lists for iOS and for Mac, and for each app a page with its screens and a small demo, features, questions, details
   and install steps, plus its own privacy policy and support page (usable as the App Store URLs).
 - About, support, press kit, privacy, cookies, terms and sitemap pages.

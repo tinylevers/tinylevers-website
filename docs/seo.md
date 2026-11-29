@@ -58,6 +58,6 @@ Search engines rank a new site by who links to it. The places that cost nothing 
   there within weeks.
 - Google Analytics and Clarity (when switched on): which pages are read, where people come from, how far they
   scroll, which download and GitHub links they click (events `download`, `github_repo`, `github_org`, `card_open`,
-  `deck_open`, `support_*`, `outbound_click`, `scroll_depth`).
+  `support_*`, `outbound_click`, `scroll_depth`).
 - Tag the links you place yourself with `?utm_source=...&utm_medium=...&utm_campaign=...` so Analytics can tell
   them apart.
