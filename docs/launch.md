@@ -42,18 +42,14 @@ records heatmaps and sessions only for visitors who accept "Session replay".
 
 ## 4. Cloudflare Web Analytics
 
-Cloudflare Pages can add its own cookieless beacon to every page (the Pages project's Web Analytics switch). Two rules:
+Keep the Pages project's Web Analytics switch **off** (Workers & Pages, the project, Settings). When it is on, Cloudflare
+adds its beacon to every HTML response at the edge, including the apps' own privacy pages, which must carry no measurement
+(tried 2026-11-29: a `Cache-Control: no-transform` header on those pages does not stop it). The beacon is also refused on a
+`pages.dev` address (a CORS error in the browser console), and a token from "Add a site" does not work there either.
+Check with `curl -s https://<address>/mantissa/privacy/ | grep -c cloudflareinsights`: it must print 0.
 
-- A token from "Add a site" does not work on a `pages.dev` address: the beacon's reports are refused (a CORS error in the
-  browser console). With a domain of your own, add the site under Analytics & Logs, Web Analytics and put the token in
-  `PUBLIC_CF_BEACON_TOKEN`.
-- The apps' own privacy pages must carry no measurement. `public/_headers` gives those pages `Cache-Control: no-transform`,
-  which stops Cloudflare from adding the beacon to them. After a deploy, check with
-  `curl -s https://<address>/mantissa/privacy/ | grep -c cloudflareinsights` (it must print 0; the home page prints 1 when
-  the automatic beacon is on).
-
-If the automatic beacon is on, set `PUBLIC_CF_BEACON_TOKEN=auto` so that the privacy and cookie pages describe it (the site
-then adds no script of its own). If you do not want it, switch Web Analytics off in the Pages project.
+With a domain of your own, add the site under Analytics & Logs, Web Analytics and put the token in
+`PUBLIC_CF_BEACON_TOKEN`; the site then adds the beacon itself, and not on the apps' privacy pages.
 
 ## 4b. Support form (no e-mail address on the site)
 

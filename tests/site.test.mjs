@@ -332,8 +332,3 @@ test('no tracked text file points into private working folders or local paths', 
     }
   }
 });
-
-test("the apps' privacy pages are protected from Cloudflare's automatic beacon", () => {
-  const headers = readFileSync(path.join(dist, '_headers'), 'utf8');
-  assert.match(headers, /\/:slug\/privacy\/\s+Cache-Control:[^\n]*no-transform/);
-});
