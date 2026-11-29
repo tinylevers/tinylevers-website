@@ -1,27 +1,14 @@
 ---
 // The home hero. The page is a tall section with a pinned stage; scrolling drives --p from 0 to 1
-// (see src/scripts/site.ts), tilting the lever and revealing the text. Without JavaScript, or with
-// reduced motion, the finished picture (p = 1) is shown and every word is already in the HTML.
+// (see src/scripts/site.ts), turning a bell crank (an L-shaped lever) and revealing the text. A small push
+// down on the long arm swings the short arm and slides a heavy block along the shelf. Without JavaScript, or
+// with reduced motion, the finished picture (p = 1) is shown and every word is already in the HTML.
 import { SITE } from '../data/site';
+import { CRANK, crankState, shelfY } from '../lib/crank.mjs';
 
-const G = {
-  px: 760,
-  py: 460,
-  armL: 560,
-  armR: 230,
-  th0: 13,
-  th1: -4.5,
-  ground: 520,
-  beamH: 16,
-  loadW: 150,
-  loadH: 140,
-};
-const rad = (deg: number) => (deg * Math.PI) / 180;
-const th = G.th1;
-const lx = G.px - G.armL * Math.cos(rad(th));
-const ly = G.py - G.armL * Math.sin(rad(th));
-const rx = G.px + G.armR * Math.cos(rad(th));
-const ry = G.py + G.armR * Math.sin(rad(th));
+const G = CRANK;
+const s = crankState(G.a1);
+const shelf = shelfY();
 const f = (n: number) => n.toFixed(1);
 ---
 
@@ -48,39 +35,39 @@ const f = (n: number) => n.toFixed(1);
         class="lever"
         viewBox="0 0 1200 560"
         role="img"
-        aria-label="A lever: a small push on the long arm lifts a heavy weight on the short arm."
+        aria-label="A bell crank, an L-shaped lever: a small push down on the long arm swings the short arm and slides a heavy block."
         data-geo={JSON.stringify(G)}
       >
         <line class="ground" x1="40" y1={G.ground} x2="1160" y2={G.ground}></line>
-        <polygon
-          class="fulcrum"
-          points={`${G.px},${G.py + G.beamH / 2} ${G.px - 46},${G.ground} ${G.px + 46},${G.ground}`}
-        ></polygon>
-        <rect
-          class="beam"
-          data-beam
-          x={G.px - G.armL}
-          y={G.py - G.beamH / 2}
-          width={G.armL + G.armR}
-          height={G.beamH}
-          rx="8"
-          transform={`rotate(${th} ${G.px} ${G.py})`}></rect>
-        <g class="effort-g" data-effort transform={`translate(${f(lx)} ${f(ly)})`}>
-          <circle class="effort" cx="0" cy={-G.beamH / 2 - 16} r="16"></circle>
+        <rect class="post" x={G.px - 9} y={G.py} width="18" height={G.ground - G.py}></rect>
+        <line class="shelf" x1={G.px + G.w / 2} y1={shelf} x2="1160" y2={shelf}></line>
+        <g data-block transform={`translate(${f(s.blockX)} 0)`}>
+          <rect class="load" x="0" y={shelf - G.blockH} width={G.blockW} height={G.blockH} rx="22"
+          ></rect>
           <path
-            d="M0 -84 V-56 M-11 -66 L0 -54 L11 -66"
+            class="load-mark"
+            d={`M36 ${shelf - G.blockH / 2} H${G.blockW - 36}M36 ${shelf - G.blockH / 2 + 24} H${G.blockW - 56}`}
+          ></path>
+        </g>
+        <g data-arms transform={`rotate(${G.a1} ${G.px} ${G.py})`}>
+          <path
+            class="arm"
+            d={`M${G.px + G.armL} ${G.py}H${G.px}V${G.py - G.armS}`}
+            stroke-width={G.w}
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </g>
+        <circle class="pivot" cx={G.px} cy={G.py} r="30"></circle>
+        <circle class="pivot-dot" cx={G.px} cy={G.py} r="11"></circle>
+        <g data-effort transform={`translate(${f(s.end.x)} ${f(s.end.y)})`}>
+          <circle class="effort" cx="0" cy={-G.w / 2 - 18} r="16"></circle>
+          <path
+            d="M0 -92 V-64 M-11 -74 L0 -62 L11 -74"
             stroke="#f5a524"
             stroke-width="3.5"
             stroke-linecap="round"
             stroke-linejoin="round"
             fill="none"></path>
-        </g>
-        <g class="load-g" data-load transform={`translate(${f(rx)} ${f(ry - G.beamH / 2)})`}>
-          <rect class="load" x={-G.loadW / 2} y={-G.loadH} width={G.loadW} height={G.loadH} rx="22"
-          ></rect>
-          <path class="load-mark" d={`M${-G.loadW / 4} ${-G.loadH / 2} H${G.loadW / 4}`}></path>
-          <path class="load-mark" d={`M${-G.loadW / 4} ${-G.loadH / 2 + 24} H${G.loadW / 4 - 20}`}
-          ></path>
         </g>
       </svg>
     </div>

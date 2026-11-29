@@ -5,7 +5,7 @@
 //
 // The folder must contain kitbag.png, mantissa.png, notchshelf.png, paddock.png, routeline.png, spellbar.png and
 // tapdeck.png. The results go to public/press/ (org-banner.jpg, org-avatar.png).
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,10 +23,12 @@ const AMBER = '#f5a524';
 const PAPER = '#f4f4f1';
 const FONT = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-// The mark (a beam on a fulcrum that points up), in a 30 x 18 box.
+// The mark (a bell crank turned a little on its amber pivot), in a 28 x 26 box.
 const mark = (stroke = PAPER) => `
-  <path d="M2 11.5 28 5" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-  <path d="M15 8.7 19.4 17.2h-8.8L15 8.7Z" fill="${AMBER}"/>`;
+  <g transform="rotate(10 5.5 20)">
+    <path d="M5.5 8V20H22.5" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="5.5" cy="20" r="3.1" fill="${AMBER}"/>
+  </g>`;
 
 // ---------- banner ----------
 const W = 3200;
@@ -55,8 +57,8 @@ const svg = `
   </defs>
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
   <rect width="${W}" height="${H}" fill="url(#glow)"/>
-  <g transform="translate(200 150) scale(5.2)">${mark()}</g>
-  <text x="196" y="430" font-family="${FONT}" font-weight="800" font-size="196" letter-spacing="-5" fill="${PAPER}">Tiny Levers</text>
+  <g transform="translate(196 130) scale(5.4)">${mark()}</g>
+  <text x="196" y="440" font-family="${FONT}" font-weight="800" font-size="196" letter-spacing="-5" fill="${PAPER}">Tiny Levers</text>
   <text x="200" y="540" font-family="${FONT}" font-weight="500" font-size="66" fill="#c4c8d2">Small tools.</text>
   <text x="200" y="620" font-family="${FONT}" font-weight="500" font-size="66" fill="${AMBER}">Remarkable possibilities.</text>
   <rect x="200" y="672" width="110" height="9" rx="4.5" fill="${AMBER}"/>
@@ -84,8 +86,7 @@ await sharp(Buffer.from(svg))
 const avatar = `
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <rect width="1024" height="1024" fill="#0b0c0e"/>
-  <g transform="translate(112 262) scale(26.4)">${mark()}</g>
+  <g transform="translate(150 190) scale(25)">${mark()}</g>
 </svg>`;
 await sharp(Buffer.from(avatar)).png().toFile(out('org-avatar.png'));
-await writeFile(path.join(root, 'public', 'press', '.gitkeep'), '');
 console.log('wrote public/press/org-banner.jpg and org-avatar.png');

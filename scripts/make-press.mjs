@@ -28,9 +28,11 @@ for (const slug of await readdir(source)) {
   }
 }
 
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 18" fill="none">
-  <path d="M2 11.5 28 5" stroke="#0b0c0e" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M15 17.2 11.4 11.6h7.2L15 17.2Z" fill="#f5a524"/>
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 26" fill="none">
+  <g transform="rotate(10 5.5 20)">
+    <path d="M5.5 8V20H22.5" stroke="#0b0c0e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="5.5" cy="20" r="3.1" fill="#f5a524"/>
+  </g>
 </svg>
 `;
 await writeFile(path.join(out, 'tiny-levers-mark.svg'), mark);

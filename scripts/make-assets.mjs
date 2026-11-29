@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
 
+import { CRANK, crankState, shelfY } from '../src/lib/crank.mjs';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (...p) => path.join(root, 'public', ...p);
 const asset = (...p) => path.join(root, 'src', 'assets', 'apps', ...p);
@@ -14,43 +16,41 @@ const PAPER = '#f4f4f1';
 const AMBER = '#f5a524';
 const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-// The lever, drawn in a 1200 x 630 frame. `scale` and `ox`, `oy` place it.
+// The bell crank, drawn in a 1200 x 630 frame (the finished state of the home hero). `scale`, `ox` and `oy` place it.
 function lever({ ox = 0, oy = 0, scale = 1 } = {}) {
-  const px = 760,
-    py = 460,
-    armL = 560,
-    armR = 230,
-    th = -4.5,
-    beamH = 16,
-    ground = 520;
-  const r = (th * Math.PI) / 180;
-  const lx = px - armL * Math.cos(r),
-    ly = py - armL * Math.sin(r);
-  const rx = px + armR * Math.cos(r),
-    ry = py + armR * Math.sin(r);
+  const { px, py, armL, armS, w, a1, blockW, blockH, ground } = CRANK;
+  const st = crankState(a1);
+  const shelf = shelfY();
   return `<g transform="translate(${ox} ${oy}) scale(${scale})">
     <line x1="40" y1="${ground}" x2="1160" y2="${ground}" stroke="#3a3d44" stroke-width="3"/>
-    <polygon points="${px},${py + beamH / 2} ${px - 46},${ground} ${px + 46},${ground}" fill="#2a2d33" stroke="#5a5e66" stroke-width="2"/>
-    <rect x="${px - armL}" y="${py - beamH / 2}" width="${armL + armR}" height="${beamH}" rx="8" fill="${PAPER}" transform="rotate(${th} ${px} ${py})"/>
-    <g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)})">
-      <circle cx="0" cy="${-beamH / 2 - 16}" r="16" fill="${AMBER}"/>
-      <path d="M0 -84 V-56 M-11 -66 L0 -54 L11 -66" stroke="${AMBER}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="${px - 9}" y="${py}" width="18" height="${ground - py}" fill="#2a2d33" stroke="#5a5e66" stroke-width="2"/>
+    <line x1="${px + w / 2}" y1="${shelf}" x2="1160" y2="${shelf}" stroke="#5a5e66" stroke-width="3"/>
+    <g transform="translate(${st.blockX.toFixed(1)} 0)">
+      <rect x="0" y="${shelf - blockH}" width="${blockW}" height="${blockH}" rx="22" fill="#1d2025" stroke="#8a8f98" stroke-width="2"/>
+      <path d="M36 ${shelf - blockH / 2} H${blockW - 36} M36 ${shelf - blockH / 2 + 24} H${blockW - 56}" stroke="#8a8f98" stroke-width="3" stroke-linecap="round"/>
     </g>
-    <g transform="translate(${rx.toFixed(1)} ${(ry - beamH / 2).toFixed(1)})">
-      <rect x="-75" y="-140" width="150" height="140" rx="22" fill="#1d2025" stroke="#8a8f98" stroke-width="2"/>
-      <path d="M-37 -70 H37 M-37 -46 H17" stroke="#8a8f98" stroke-width="3" stroke-linecap="round"/>
+    <g transform="rotate(${a1} ${px} ${py})">
+      <path d="M${px + armL} ${py}H${px}V${py - armS}" stroke="${PAPER}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <circle cx="${px}" cy="${py}" r="30" fill="#14161a" stroke="#8a8f98" stroke-width="2.5"/>
+    <circle cx="${px}" cy="${py}" r="11" fill="${AMBER}"/>
+    <g transform="translate(${st.end.x.toFixed(1)} ${st.end.y.toFixed(1)})">
+      <circle cx="0" cy="${-w / 2 - 18}" r="16" fill="${AMBER}"/>
+      <path d="M0 -92 V-64 M-11 -74 L0 -62 L11 -74" stroke="${AMBER}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </g>
   </g>`;
 }
 
-// The small mark (beam on a fulcrum) used for the favicon.
+// The small mark: a bell crank turned a little on its amber pivot, in a 28 x 26 box.
 const mark = (stroke = PAPER) => `
-  <path d="M2 11.5 28 5" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M15 8.7 19.4 17.2h-8.8L15 8.7Z" fill="${AMBER}"/>`;
+  <g transform="rotate(10 5.5 20)">
+    <path d="M5.5 8V20H22.5" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="5.5" cy="20" r="3.1" fill="${AMBER}"/>
+  </g>`;
 
 const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="7" fill="${INK}"/>
-  <g transform="translate(1 6.5)" fill="none">${mark()}</g>
+  <g transform="translate(2 2.5)" fill="none">${mark()}</g>
 </svg>
 `;
 
@@ -82,7 +82,7 @@ function ogSvg({ title, line, brand = 'Tiny Levers', withLever = false }) {
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <rect width="1200" height="630" fill="${INK}"/>
-    ${withLever ? lever({ oy: 0 }) : ''}
+    ${withLever ? lever({ ox: 560, oy: 190, scale: 0.6 }) : ''}
     <text x="80" y="${withLever ? 170 : 300}" font-family="${FONT}" font-size="${withLever ? 92 : 84}" font-weight="700" fill="${PAPER}">${esc(title)}</text>
     ${text}
     <text x="80" y="${withLever ? 604 : 580}" font-family="${FONT}" font-size="26" fill="#8a8f98">${esc(brand)}</text>

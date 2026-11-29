@@ -24,7 +24,11 @@ is specific to this site.
 - The brand lines, all chosen by the user (`src/data/site.ts`, `LINES`): "Small tools. Remarkable possibilities."
   (hero), "Less to think about. More you can do." (calm statement), "Every detail matters. Every detail, considered."
   (detail statement), "Great software. Nothing extra. The little things make it better." (closing).
-- The idea of the mark and the hero is a lever: a small push on the long arm lifts a heavy load on the short arm.
+- The idea of the mark and the hero is a lever: a small push on the long arm moves a heavy load with the short arm. The
+  lever is a **bell crank**, an L-shaped lever turned on an amber pivot (the L is also the L of Levers); the hero turns
+  one as you scroll and slides a block along a shelf (geometry in `src/lib/crank.mjs`). It replaced a seesaw (a beam on a
+  triangle) on 2026-11-29, because another small-software brand uses exactly that seesaw. Do not draw a seesaw, and
+  keep the look apart from it (a dark page with a geometric headline and a lever on a triangle). The name stays.
 - The look: a dark canvas, an amber accent, one glow colour per app taken from its icon, real screenshots in device
   frames, and as few words as possible. The user's direction: graphic, interactive, understood at a glance.
 

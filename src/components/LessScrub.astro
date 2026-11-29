@@ -51,16 +51,9 @@ const order = controls.map((_, i) => ((i * 7 + 3) % 24) / 23);
         controls.map((d, i) =>
           i === keep ? (
             <i class="keep">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#f5a524"
-                stroke-width="2.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12.500l4.500 4.500L19 7.500" />
-              </svg>
+              <span class="tog">
+                <span class="tog-knob" />
+              </span>
             </i>
           ) : (
             <i style={`--r: ${order[i]!.toFixed(3)}`}>

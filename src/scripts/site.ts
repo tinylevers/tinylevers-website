@@ -2,13 +2,13 @@
 // only adds motion: the hero lever, the scroll-driven pictures, reveals on scroll, the sticky screen
 // showcase, tilting devices, cycling screens and the small demos. Measurement lives in consent.ts.
 import './consent';
+import { CRANK, crankState } from '../lib/crank.mjs';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const rad = (deg: number) => (deg * Math.PI) / 180;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Runs `start` while the element is on screen and `stop` otherwise. */
@@ -91,39 +91,23 @@ function setupReveal() {
 
 /* ---------- hero lever ---------- */
 
-interface Geometry {
-  px: number;
-  py: number;
-  armL: number;
-  armR: number;
-  th0: number;
-  th1: number;
-  beamH: number;
-}
-
 function setupHero() {
   const hero = document.querySelector<HTMLElement>('[data-lever-hero]');
   if (!hero) return;
-  const svg = hero.querySelector<SVGSVGElement>('svg[data-geo]');
-  const beam = hero.querySelector<SVGElement>('[data-beam]');
+  const arms = hero.querySelector<SVGElement>('[data-arms]');
   const effort = hero.querySelector<SVGElement>('[data-effort]');
-  const load = hero.querySelector<SVGElement>('[data-load]');
-  if (!svg || !beam || !effort || !load) return;
-  const G: Geometry = JSON.parse(svg.dataset.geo ?? '{}');
+  const block = hero.querySelector<SVGElement>('[data-block]');
+  if (!arms || !effort || !block) return;
 
   const draw = (p: number) => {
-    const th = lerp(G.th0, G.th1, easeInOut(p));
-    const c = Math.cos(rad(th));
-    const s = Math.sin(rad(th));
-    beam.setAttribute('transform', `rotate(${th.toFixed(3)} ${G.px} ${G.py})`);
+    const deg = lerp(CRANK.a0, CRANK.a1, easeInOut(p));
+    const state = crankState(deg);
+    arms.setAttribute('transform', `rotate(${deg.toFixed(3)} ${CRANK.px} ${CRANK.py})`);
     effort.setAttribute(
       'transform',
-      `translate(${(G.px - G.armL * c).toFixed(1)} ${(G.py - G.armL * s).toFixed(1)})`,
+      `translate(${state.end.x.toFixed(1)} ${state.end.y.toFixed(1)})`,
     );
-    load.setAttribute(
-      'transform',
-      `translate(${(G.px + G.armR * c).toFixed(1)} ${(G.py + G.armR * s - G.beamH / 2).toFixed(1)})`,
-    );
+    block.setAttribute('transform', `translate(${state.blockX.toFixed(1)} 0)`);
     hero.style.setProperty('--p', p.toFixed(3));
   };
 
