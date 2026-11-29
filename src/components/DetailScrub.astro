@@ -1,0 +1,114 @@
+---
+// "Every detail matters. Every detail, considered." as a picture: three keys on a grid, drawn the way a
+// designer checks them. Scrolling drives --p from 0 to 1 and the measurements appear one after another:
+// the gap between the keys, the corner radius, the centring of the glyph, the contrast of the text. The
+// numbers are the drawing's own (the contrast is computed from its two colours). Without JavaScript, or
+// with reduced motion, every measurement is shown.
+import { LINES } from '../data/site';
+
+const KEY = { w: 120, r: 30, gap: 24, y: 150 };
+const xs = [196, 196 + KEY.w + KEY.gap, 196 + 2 * (KEY.w + KEY.gap)];
+const FG = '#f4f4f1';
+const BG = '#1d2025';
+const lum = (hex: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const contrast = (() => {
+  const [hi, lo] = [lum(FG), lum(BG)].sort((a, b) => b - a);
+  return ((hi! + 0.05) / (lo! + 0.05)).toFixed(1);
+})();
+const mid = xs[1]! + KEY.w / 2;
+const midY = KEY.y + KEY.w / 2;
+const glyphs = ['4', '5', '6'];
+---
+
+<section class="scrub detail theme-dark" data-scrub aria-labelledby="detail-title">
+  <div class="scrub-pin">
+    <div class="scrub-copy">
+      <h2 id="detail-title" class="display">
+        <span>{LINES.detail[0]}</span>
+        <span class="soft l2">{LINES.detail[1]}</span>
+      </h2>
+    </div>
+    <svg
+      class="detail-svg"
+      viewBox="130 70 640 290"
+      role="img"
+      aria-label="Three keys on a grid, with their measurements drawn: the 24 unit gap between them, the 30 unit corner radius, the glyph centred in the key, and the contrast ratio of its text."
+    >
+      <defs>
+        <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-width="1"></path>
+        </pattern>
+      </defs>
+      <rect class="d-grid" x="0" y="0" width="800" height="400" fill="url(#grid)"></rect>
+
+      {
+        xs.map((x, i) => (
+          <g>
+            <rect class="d-key" x={x} y={KEY.y} width={KEY.w} height={KEY.w} rx={KEY.r} />
+            <text
+              class="d-glyph"
+              x={x + KEY.w / 2}
+              y={KEY.y + KEY.w / 2}
+              text-anchor="middle"
+              dominant-baseline="central"
+            >
+              {glyphs[i]}
+            </text>
+          </g>
+        ))
+      }
+
+      <g class="d-a1">
+        <path
+          class="d-guide"
+          d={`M${xs[0]! + KEY.w} ${KEY.y + KEY.w + 10}V${KEY.y + KEY.w + 56}M${xs[1]!} ${KEY.y + KEY.w + 10}V${KEY.y + KEY.w + 56}`}
+        ></path>
+        <path class="d-dim" d={`M${xs[0]! + KEY.w} ${KEY.y + KEY.w + 44}H${xs[1]!}`}></path>
+        <text
+          class="d-label"
+          x={xs[0]! + KEY.w + KEY.gap / 2}
+          y={KEY.y + KEY.w + 76}
+          text-anchor="middle">{KEY.gap}</text
+        >
+      </g>
+
+      <g class="d-a2">
+        <circle class="d-guide" cx={xs[0]! + KEY.r} cy={KEY.y + KEY.r} r={KEY.r}></circle>
+        <path
+          class="d-dim"
+          d={`M${xs[0]! + KEY.r} ${KEY.y + KEY.r}L${xs[0]! + KEY.r - KEY.r * 0.707} ${KEY.y + KEY.r - KEY.r * 0.707}`}
+        ></path>
+        <text class="d-label" x={xs[0]! - 6} y={KEY.y - 12} text-anchor="end">r {KEY.r}</text>
+      </g>
+
+      <g class="d-a3">
+        <path
+          class="d-guide"
+          d={`M${xs[1]! - 18} ${midY}H${xs[1]! + KEY.w + 18}M${mid} ${KEY.y - 18}V${KEY.y + KEY.w + 18}`}
+        ></path>
+        <circle class="d-dot" cx={mid} cy={midY} r="4"></circle>
+        <text class="d-label" x={mid} y={KEY.y - 28} text-anchor="middle">centred</text>
+      </g>
+
+      <g class="d-a4">
+        <path
+          class="d-dim"
+          d={`M${xs[2]! + KEY.w / 2 + 26} ${midY - 24}L${xs[2]! + KEY.w + 40} ${KEY.y - 30}`}
+        ></path>
+        <rect class="d-chip" x={xs[2]! + KEY.w + 40} y={KEY.y - 52} width="104" height="44" rx="12"
+        ></rect>
+        <text
+          class="d-label chip-text"
+          x={xs[2]! + KEY.w + 92}
+          y={KEY.y - 30}
+          text-anchor="middle"
+          dominant-baseline="central">{contrast} : 1</text
+        >
+      </g>
+    </svg>
+  </div>
+</section>

@@ -700,90 +700,130 @@ html:not(.js) .reveal {
   border-color: var(--accent);
 }
 
-/* ---------- the lever toy ---------- */
+/* ---------- scroll-driven pictures of the brand lines ---------- */
 
-.toy {
-  margin: clamp(32px, 6vw, 64px) auto 0;
-  max-width: 920px;
-}
-.toy-svg {
-  width: 100%;
-  height: auto;
-}
-.toy .ground {
-  stroke: var(--line);
-  stroke-width: 2;
-}
-.toy .beam {
-  fill: var(--fg);
-}
-.toy .fulcrum {
-  fill: var(--bg-2);
-  stroke: var(--line);
-  stroke-width: 2;
-}
-.toy .effort {
-  fill: var(--amber);
-}
-.toy .load {
-  fill: var(--bg-2);
-  stroke: var(--fg-muted);
-  stroke-width: 2;
-}
-.toy .load-mark {
-  stroke: var(--fg-muted);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.toy-controls {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  margin-top: 8px;
-}
-.toy-label {
-  font-size: 0.8125rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-.toy-range {
-  width: min(100%, 420px);
-  accent-color: var(--amber);
-  height: 32px;
-  cursor: grab;
-}
-html:not(.js) .toy-range,
-html:not(.js) .toy-label {
-  display: none;
-}
-.toy-read {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  color: var(--fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-.toy-read b {
+.scrub {
+  position: relative;
+  height: 240svh;
+  background: var(--bg);
   color: var(--fg);
-  font-weight: 650;
-  display: inline-block;
-  min-width: 2ch;
+}
+.scrub-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  padding: var(--header-h) var(--gutter) 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
   text-align: center;
 }
-.toy-read .arrow {
-  color: var(--accent);
+.scrub-copy {
+  padding-top: clamp(24px, 6vh, 64px);
 }
-.h2 .soft {
+.scrub-copy .display > span {
+  display: block;
+}
+.scrub-copy .soft {
   color: var(--fg-muted);
 }
-.meaning .lede {
-  max-width: 34ch;
-  margin: 28px auto 0;
-  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
+.scrub-copy .l2 {
+  opacity: clamp(0, calc((var(--p) - 0.5) * 4), 1);
+  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.5) * 4, 1)) * 24px));
+}
+
+/* Less: a wall of controls leaves, one stays. */
+.less-stage {
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(6, clamp(40px, 9vmin, 84px));
+  gap: clamp(8px, 2vmin, 16px);
+  padding-bottom: 4vh;
+}
+.less-stage i {
+  --o: clamp(0, calc(1 - (var(--p) * 1.7 - var(--r, 0) * 0.55)), 1);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
   color: var(--fg-muted);
-  text-wrap: balance;
+  font: normal clamp(11px, 2vmin, 17px) var(--mono);
+  opacity: var(--o);
+  transform: scale(calc(1 - (1 - var(--o)) * 0.5));
+}
+.less-stage i.keep {
+  opacity: 1;
+  z-index: 1;
+  background: #f4f4f1;
+  border-color: transparent;
+  color: #0b0c0e;
+  transform: scale(calc(1 + var(--p) * 1.7));
+  box-shadow: 0 0 calc(var(--p) * 90px) color-mix(in srgb, var(--amber) 60%, transparent);
+}
+.less-stage i.keep svg {
+  width: 62%;
+  height: auto;
+}
+
+/* Detail: the measurements of three keys appear one after another. */
+.detail-svg {
+  align-self: center;
+  width: min(100%, 900px);
+  height: auto;
+  max-height: 56svh;
+  color: var(--fg);
+  font-family: var(--mono);
+}
+.d-grid {
+  color: rgba(255, 255, 255, 0.1);
+  opacity: clamp(0, calc(var(--p) * 6), 1);
+}
+.d-key {
+  fill: #1d2025;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.5;
+}
+.d-glyph {
+  fill: #f4f4f1;
+  font: 600 52px var(--font);
+}
+.d-guide,
+.d-dim {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.5;
+}
+.d-guide {
+  stroke-dasharray: 4 5;
+  opacity: 0.8;
+}
+.d-dot {
+  fill: var(--amber);
+}
+.d-label {
+  fill: var(--amber);
+  font-size: 19px;
+  letter-spacing: 0.04em;
+}
+.d-chip {
+  fill: color-mix(in srgb, var(--amber) 16%, #0b0c0e);
+  stroke: var(--amber);
+  stroke-width: 1.5;
+}
+.d-a1 {
+  opacity: clamp(0, calc((var(--p) - 0.1) * 8), 1);
+}
+.d-a2 {
+  opacity: clamp(0, calc((var(--p) - 0.32) * 8), 1);
+}
+.d-a3 {
+  opacity: clamp(0, calc((var(--p) - 0.54) * 8), 1);
+}
+.d-a4 {
+  opacity: clamp(0, calc((var(--p) - 0.76) * 8), 1);
 }
 
 /* ---------- principles ---------- */
@@ -1628,10 +1668,12 @@ kbd {
   html {
     scroll-behavior: auto;
   }
-  .hero {
+  .hero,
+  .scrub {
     height: auto;
   }
-  .hero-pin {
+  .hero-pin,
+  .scrub-pin {
     position: relative;
     height: auto;
     min-height: 100svh;

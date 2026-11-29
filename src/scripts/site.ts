@@ -1,8 +1,7 @@
 // Progressive enhancement for the site. Every page is complete HTML without this file; the script
-// only adds motion: the hero lever, the lever toy, reveals on scroll, the sticky screen
+// only adds motion: the hero lever, the scroll-driven pictures, reveals on scroll, the sticky screen
 // showcase, tilting devices, cycling screens and the small demos. Measurement lives in consent.ts.
 import './consent';
-import { formatRatio, toyState } from '../lib/lever';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -106,46 +105,29 @@ function setupHero() {
   update();
 }
 
-/* ---------- the lever toy: move the fulcrum ---------- */
+/* ---------- scroll-driven pictures: --p goes from 0 to 1 while a tall section passes ---------- */
 
-function setupToy() {
-  const root = document.querySelector<HTMLElement>('[data-toy]');
-  const range = root?.querySelector<HTMLInputElement>('[data-toy-range]');
-  const beam = root?.querySelector<SVGElement>('[data-toy-beam]');
-  const fulcrum = root?.querySelector<SVGElement>('[data-toy-fulcrum]');
-  const effort = root?.querySelector<SVGElement>('[data-toy-effort]');
-  const load = root?.querySelector<SVGElement>('[data-toy-load]');
-  const readout = root?.querySelector<HTMLElement>('[data-toy-ratio]');
-  const svg = root?.querySelector<SVGSVGElement>('svg[data-geo]');
-  if (!root || !range || !beam || !fulcrum || !effort || !load || !readout || !svg) return;
-  const py = JSON.parse(svg.dataset.geo ?? '{}').py as number;
-
-  const draw = (fraction: number) => {
-    const st = toyState(fraction);
-    beam.setAttribute('transform', `rotate(${st.angle.toFixed(3)} ${st.px.toFixed(1)} ${py})`);
-    fulcrum.setAttribute('transform', `translate(${st.px.toFixed(1)} 0)`);
-    effort.setAttribute(
-      'transform',
-      `translate(${st.effort.x.toFixed(1)} ${st.effort.y.toFixed(1)})`,
-    );
-    load.setAttribute('transform', `translate(${st.load.x.toFixed(1)} ${st.load.y.toFixed(1)})`);
-    readout.textContent = formatRatio(st.ratio);
+function setupScrub() {
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-scrub]'));
+  if (!items.length || reduceMotion) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    for (const el of items) {
+      const total = el.offsetHeight - window.innerHeight;
+      const p = total > 0 ? clamp(-el.getBoundingClientRect().top / total) : 1;
+      el.style.setProperty('--p', p.toFixed(3));
+    }
   };
-
-  // Ease toward the slider so that the beam swings instead of jumping.
-  let current = Number(range.value) / 100;
-  let frame = 0;
-  const follow = () => {
-    const target = Number(range.value) / 100;
-    current += (target - current) * (reduceMotion ? 1 : 0.22);
-    if (Math.abs(target - current) < 0.0004) current = target;
-    draw(current);
-    frame = current === target ? 0 : requestAnimationFrame(follow);
+  const request = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
   };
-  range.addEventListener('input', () => {
-    if (!frame) frame = requestAnimationFrame(follow);
-  });
-  draw(current);
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
+  update();
 }
 
 /* ---------- sticky screen showcase on app pages ---------- */
@@ -307,7 +289,7 @@ function setupMenuBar() {
 
 setupReveal();
 setupHero();
-setupToy();
+setupScrub();
 setupShowcase();
 setupTilt();
 setupCycle();

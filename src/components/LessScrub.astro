@@ -1,0 +1,62 @@
+---
+// "Less to think about. More you can do." as a picture: a wall of small controls leaves one by one as
+// you scroll, and the one that matters grows to fill the stage. Scrolling drives --p from 0 to 1 (see
+// setupScrub in src/scripts/site.ts). Without JavaScript, or with reduced motion, it is the finished
+// picture: a single button.
+import { LINES } from '../data/site';
+import LeverMark from './LeverMark.astro';
+
+const glyphs = [
+  '+',
+  '−',
+  '×',
+  '÷',
+  '=',
+  '%',
+  '(',
+  ')',
+  'π',
+  '√',
+  'x',
+  'y',
+  'sin',
+  'cos',
+  'log',
+  'ln',
+  '∫',
+  'Σ',
+  '!',
+  '^',
+  '{',
+  '}',
+  '·',
+  '…',
+];
+const keep = 9;
+// A fixed scatter, so the clutter leaves unevenly and the page builds the same way every time.
+const order = glyphs.map((_, i) => ((i * 7 + 3) % 24) / 23);
+---
+
+<section class="scrub less theme-dark" data-scrub aria-labelledby="less-title">
+  <div class="scrub-pin">
+    <div class="scrub-copy">
+      <h2 id="less-title" class="display">
+        <span>{LINES.calm[0]}</span>
+        <span class="soft l2">{LINES.calm[1]}</span>
+      </h2>
+    </div>
+    <div class="less-stage" aria-hidden="true">
+      {
+        glyphs.map((glyph, i) =>
+          i === keep ? (
+            <i class="keep">
+              <LeverMark />
+            </i>
+          ) : (
+            <i style={`--r: ${order[i]!.toFixed(3)}`}>{glyph}</i>
+          ),
+        )
+      }
+    </div>
+  </div>
+</section>

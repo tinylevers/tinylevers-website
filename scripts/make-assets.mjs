@@ -46,7 +46,7 @@ function lever({ ox = 0, oy = 0, scale = 1 } = {}) {
 // The small mark (beam on a fulcrum) used for the favicon.
 const mark = (stroke = PAPER) => `
   <path d="M2 11.5 28 5" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M15 17.2 11.4 11.6h7.2L15 17.2Z" fill="${AMBER}"/>`;
+  <path d="M15 8.7 19.4 17.2h-8.8L15 8.7Z" fill="${AMBER}"/>`;
 
 const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="7" fill="${INK}"/>

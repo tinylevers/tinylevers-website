@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import LeverHero from '../components/LeverHero.astro';
-import LeverToy from '../components/LeverToy.astro';
+import LessScrub from '../components/LessScrub.astro';
+import DetailScrub from '../components/DetailScrub.astro';
 import AppCard from '../components/AppCard.astro';
 import { appsFor, listedApps } from '../data/apps';
 import { LINES, SITE, githubOrgUrl } from '../data/site';
@@ -50,15 +51,6 @@ const groups = [
   },
   { key: 'mac', label: 'Mac', href: '/mac/', all: 'All Mac apps', apps: appsFor('mac') },
 ];
-
-const principles = [
-  { title: 'One job each', body: 'Every app has a single purpose.' },
-  {
-    title: 'Nothing that watches you',
-    body: 'The apps have no ads, no accounts and no analytics.',
-  },
-  { title: 'Open source', body: 'The source of every app is on GitHub.' },
-];
 ---
 
 <Base
@@ -70,19 +62,21 @@ const principles = [
 >
   <LeverHero />
 
-  <section class="section statement meaning theme-dark" aria-labelledby="calm-title">
+  <LessScrub />
+  <DetailScrub />
+
+  <section class="section statement wide theme-dark" aria-labelledby="closing-title">
     <div class="wrap">
-      <h2 id="calm-title" class="display reveal">
-        <span>{LINES.calm[0]}</span>
-        <span class="soft">{LINES.calm[1]}</span>
+      <h2 id="closing-title" class="display reveal">
+        <span>{LINES.closing[0]} {LINES.closing[1]}</span>
+        <span class="soft">{LINES.closing[2]}</span>
       </h2>
-      <div class="reveal d1">
-        <LeverToy />
+      <div class="btn-row reveal d1" style="justify-content: center; margin-top: 36px">
+        <a class="btn btn-primary" href="#apps">See the apps</a>
+        <a class="btn" href={githubOrgUrl} rel="noopener" data-track="github_org"
+          >Source on GitHub</a
+        >
       </div>
-      <p class="lede reveal d2">
-        A lever doesn't push harder. It puts the push where it counts. These apps try to do the
-        same.
-      </p>
     </div>
   </section>
 
@@ -106,41 +100,6 @@ const principles = [
           </div>
         ))
       }
-    </div>
-  </section>
-
-  <section class="section theme-dark" aria-labelledby="principles-title">
-    <div class="wrap">
-      <h2 id="principles-title" class="h2 reveal">
-        {LINES.detail[0]}
-        <span class="soft">{LINES.detail[1]}</span>
-      </h2>
-      <div class="principles">
-        {
-          principles.map((item, i) => (
-            <div class={`reveal ${i === 1 ? 'd1' : i === 2 ? 'd2' : ''}`}>
-              <p class="num">0{i + 1}</p>
-              <h3 class="h3">{item.title}</h3>
-              <p>{item.body}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section statement wide theme-dark" aria-labelledby="closing-title">
-    <div class="wrap">
-      <h2 id="closing-title" class="display reveal">
-        <span>{LINES.closing[0]} {LINES.closing[1]}</span>
-        <span class="soft">{LINES.closing[2]}</span>
-      </h2>
-      <div class="btn-row reveal d1" style="justify-content: center; margin-top: 36px">
-        <a class="btn btn-primary" href="#apps">See the apps</a>
-        <a class="btn" href={githubOrgUrl} rel="noopener" data-track="github_org"
-          >Source on GitHub</a
-        >
-      </div>
     </div>
   </section>
 </Base>
