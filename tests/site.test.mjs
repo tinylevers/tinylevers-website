@@ -130,8 +130,7 @@ test('structured data parses; app pages carry SoftwareApplication, FAQPage and B
       blocks.some((b) => b['@type'] === 'BreadcrumbList'),
       `${slug}: no breadcrumb`,
     );
-    // Only the Mac apps have a GitHub download; the iPhone apps are "coming soon" until the App Store.
-    if (!facts[slug].minOs.startsWith('iOS') && facts[slug].release) {
+    if (facts[slug].release) {
       assert.equal(app.softwareVersion, facts[slug].release, `${slug}: softwareVersion`);
       assert.ok(
         app.downloadUrl && app.offers,
@@ -163,14 +162,7 @@ test('what the pages say about each app matches the facts file', () => {
       ),
       `${slug}: the page names a licence the repository does not carry`,
     );
-    // The iPhone and iPad apps are for the App Store only: coming soon, whatever GitHub holds.
-    if (f.minOs.startsWith('iOS')) {
-      assert.ok(chips.includes('Coming soon'), `${slug}: iOS app must say "Coming soon"`);
-      assert.ok(
-        !html.includes(`/${f.repo}/releases/latest`),
-        `${slug}: iOS app links to a download`,
-      );
-    } else if (f.release) {
+    if (f.release) {
       assert.ok(html.includes(`/${f.repo}/releases/latest`), `${slug}: no download link`);
       assert.ok(html.includes(`Version ${f.release}`), `${slug}: version chip`);
       assert.ok(!chips.includes('Coming soon'), `${slug}: released app says "Coming soon"`);
@@ -306,13 +298,16 @@ test('without the Turnstile key the support pages show no form, and the app priv
   assert.ok(!page('/mantissa/privacy/').html.includes('data-consent-open'), 'no cookie button');
 });
 
-test('no page tells anyone to sign or sideload an iPhone app', () => {
-  for (const p of pages) {
-    const text = textOf(p.html);
-    assert.ok(
-      !/sideload|AltStore|Sideloadly|unsigned|\.ipa\b/i.test(text),
-      `${p.urlPath}: mentions sideloading`,
-    );
+test('the iPhone pages explain the unsigned .ipa and the App Store to come; no Mac page mentions sideloading', () => {
+  for (const slug of ['mantissa', 'routeline', 'kitbag']) {
+    const text = textOf(page(`/${slug}/`).html);
+    assert.ok(/AltStore/.test(text) && /Sideloadly/.test(text), `${slug}: sideloading steps`);
+    assert.ok(/unsigned \.ipa/.test(text), `${slug}: unsigned .ipa`);
+    assert.ok(/App Store/.test(text), `${slug}: App Store to come`);
+  }
+  for (const slug of ['tapdeck', 'paddock', '']) {
+    const text = textOf(page(`/${slug ? slug + '/' : ''}`).html);
+    assert.ok(!/sideload|AltStore|Sideloadly|unsigned/i.test(text), `/${slug}: sideloading text`);
   }
 });
 

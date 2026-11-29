@@ -36,11 +36,12 @@ is specific to this site.
   file says today), the minimum system, the status. `npm run facts` compares it with GitHub and the local clones, and
   fails when it is wrong. Run it before every deploy. (It caught the licence: all five public repositories are MIT
   today; the GPL-3.0 change exists only in unpushed local commits.)
-- The iPhone and iPad apps (Mantissa, Routeline, Kitbag) are for the App Store only (decided 2026-11-28 by the
-  management thread). Until their App Store id is set in `APP_STORE_IDS` (`src/data/apps.ts`) the page says
-  "Coming soon": no version, no download, no offer in the structured data, and no word about signing, unsigned
-  builds or sideloading (the tests fail on those words). Developers are pointed to the README's build steps. The Mac
-  apps (Tapdeck, Paddock) are GitHub Releases with a .dmg.
+- The iPhone and iPad apps (Mantissa, Routeline, Kitbag) are coming to the App Store and are also released as an unsigned
+  .ipa on GitHub Releases that the user signs with their own Apple ID (the user's decision, 2026-11-29; an earlier
+  "App Store only" was the management thread's, not the user's). The pages show both: the .ipa and the sideloading
+  steps when there is a release, "App Store: coming soon" until `APP_STORE_IDS` (`src/data/apps.ts`) holds the id,
+  and "Coming soon" with no download for an app without a release. The Mac apps (Tapdeck, Paddock) are GitHub
+  Releases with a .dmg.
 - The privacy page of each app is the repository's PRIVACY.md, copied unchanged by `npm run sync:privacy`.
 - The Mac pages use screenshots the user took (Tapdeck: mixer and the two recording tabs; Paddock: the menu off and on),
   copied unchanged into `src/assets/apps/<slug>/`. Nothing personal may be visible in them (no other app's name or
@@ -76,7 +77,7 @@ is specific to this site.
     consent and measurement events. Every page is complete HTML without them.
   - `src/styles/global.css`: tokens and all styles. Hero and closing sections are dark; others follow the system
     light or dark setting.
-  - `scripts/`: `make-assets.mjs` and `make-press.mjs` (icons, social images, press files), `sync-privacy.mjs`,
+  - `scripts/`: `make-assets.mjs` and `make-press.mjs` (icons, social images, press files), `make-org-assets.mjs` (the GitHub organization's banner and avatar, run with the folder of app icons), `sync-privacy.mjs`,
     `verify-facts.mjs`, `indexnow.mjs`.
   - `tests/`: `site.test.mjs` (build without tools), `tracking.test.mjs` (build with test ids), `helpers.mjs`.
 - Measurement: Google Analytics 4 (Consent Mode v2, denied by default), Microsoft Clarity (loaded only after
@@ -109,9 +110,9 @@ is specific to this site.
 - The site is versioned like the apps: SemVer `0.MINOR.PATCH` in `package.json`, an annotated tag `vX.Y.Z` on the
   commit, minor for new features and pages, patch for fixes and wording. Tags stay local until the repository is
   published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the demos, measurement and consent, the legal and support pages, the fact checks and the new content rules; `v0.3.0` reads the facts from GitHub at build time, shows the brand lines as scroll-driven pictures, adds the support form and the Mac screenshots, and treats the iPhone apps as App Store only.
-- Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is named `tiny-levers`
-  (the folder name) and will belong under the `tinylevers` organization (renamed from `kosuke-apps` on 2026-11-28). Nothing is pushed,
-  created on GitHub or deployed without the user's approval; the repository is public by default, and the
+- Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is `tinylevers/tinylevers-website` (renamed
+  from `tiny-levers` on 2026-11-29; the local folder keeps its old name until the user renames it). The organization was
+  renamed from `kosuke-apps` on 2026-11-28. Nothing is pushed, created on GitHub or deployed without the user's approval; the repository is public by default, and the
   pre-publication checks are `gitleaks`, no personal values, and a licence file (GPL-3.0 for the site's source).
 
 ## Adding or changing an app

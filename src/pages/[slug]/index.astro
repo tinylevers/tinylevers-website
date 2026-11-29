@@ -146,6 +146,11 @@ const jsonLd = [
               <span class="badge">App Store</span>
             )
           }
+          {
+            app.platform === 'ios' && !app.appStoreId && app.release && (
+              <span class="badge soon">App Store: coming soon</span>
+            )
+          }
           <span class="badge">Open source</span>
         </div>
         <div class="btn-row">

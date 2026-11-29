@@ -82,8 +82,8 @@ export interface App {
   /** GitHub repository name inside the organization. */
   repo: string;
   status: Status;
-  /** The latest GitHub Release with a .dmg to download. Mac apps only: the iPhone and iPad apps are for the App Store. */
-  release: { version: string; kind: 'dmg'; date: string | null } | null;
+  /** The latest GitHub Release with a file to download: a .dmg for the Mac apps, an unsigned .ipa for the iPhone apps. */
+  release: { version: string; kind: 'dmg' | 'ipa'; date: string | null } | null;
   /** The App Store id (digits) once the app is live there, otherwise null and the page says "Coming soon". */
   appStoreId: string | null;
   /** Works on, as one phrase. */
@@ -122,10 +122,10 @@ const licence = (slug: string) => ({
   url: LICENCE_URLS[F[slug]!.licence]!,
 });
 /**
- * Where each iPhone and iPad app stands in the App Store. The apps are distributed only there (decided
- * 2026-11-28): until an id is set here, the page says "Coming soon", offers no download and does not
- * mention signing or sideloading. Set the id when the app is live; the page then links to the App Store
- * and the smart banner appears on Safari.
+ * Where each iPhone and iPad app stands in the App Store. Set the id (digits) when the app is live: the page
+ * then links to the App Store, adds the offer to the structured data and shows Safari's smart banner. Until
+ * then the page says the App Store version is coming, and the unsigned .ipa on GitHub (when there is a release)
+ * is the way to get the app.
  */
 const APP_STORE_IDS: Record<string, string | null> = {
   mantissa: null,
@@ -133,8 +133,9 @@ const APP_STORE_IDS: Record<string, string | null> = {
   kitbag: null,
 };
 const appStoreId = (slug: string) => APP_STORE_IDS[slug] ?? null;
-const iosStatus = (slug: string): Status => (appStoreId(slug) ? 'released' : 'coming-soon');
-const release = (slug: string, kind: 'dmg') =>
+const iosStatus = (slug: string): Status =>
+  appStoreId(slug) || F[slug]!.release ? 'released' : 'coming-soon';
+const release = (slug: string, kind: 'dmg' | 'ipa') =>
   F[slug]!.release
     ? { version: F[slug]!.release!, kind, date: formatDate(F[slug]!.releasedAt) }
     : null;
@@ -252,7 +253,7 @@ export const apps: App[] = [
       { q: 'Which devices does it run on?', a: 'iPhone and iPad with iOS 17 or later.' },
       {
         q: 'Is Mantissa in the App Store?',
-        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there.',
+        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there. Until then, download the latest release from GitHub and install it with a sideloading tool such as AltStore or Sideloadly, signed with your own Apple ID.',
       },
       {
         q: 'Does it collect any data?',
@@ -261,7 +262,7 @@ export const apps: App[] = [
     ],
     repo: F.mantissa!.repo,
     status: iosStatus('mantissa'),
-    release: null,
+    release: release('mantissa', 'ipa'),
     appStoreId: appStoreId('mantissa'),
     worksOn: 'iPhone and iPad, iOS 17 or later',
     languages: 'English and Japanese',
@@ -269,10 +270,13 @@ export const apps: App[] = [
     privacy:
       'Mantissa works out everything on your iPhone or iPad. It has no server, no account, no advertising and no analytics, and it asks for no permission: no camera, photos, location, contacts or network.',
     install: [
-      'For developers: build it from the source on a Mac with Xcode. The steps are in the README on GitHub.',
+      'Download Mantissa-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
+      'Check the file with shasum -a 256 -c.',
+      'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
+      'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
     ],
     installNote:
-      'Mantissa is coming to the App Store. This page will link to it as soon as it is there.',
+      'Mantissa is coming to the App Store; this page will link to it as soon as it is there. Until then each release is an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: osText('mantissa'),
   },
@@ -370,7 +374,7 @@ export const apps: App[] = [
     ],
     repo: F.routeline!.repo,
     status: iosStatus('routeline'),
-    release: null,
+    release: release('routeline', 'ipa'),
     appStoreId: appStoreId('routeline'),
     worksOn: 'iPhone, iOS 17 or later',
     languages: 'English and Japanese',
@@ -379,10 +383,13 @@ export const apps: App[] = [
     privacy:
       "Routeline has no account, no analytics, no advertising and no server of its own. The only network requests are to the City of Madison's public bus feeds and, when you search for a place by name, to Apple Maps.",
     install: [
-      'For developers: build it from the source on a Mac with Xcode. The steps are in the README on GitHub.',
+      'When a release is published, download Routeline-x.y.z-unsigned.ipa and its .sha256 file from it.',
+      'Check the file with shasum -a 256 -c.',
+      'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
+      'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
     ],
     installNote:
-      'Routeline is coming to the App Store. This page will link to it as soon as it is there.',
+      'Routeline is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
     notice:
       'Routeline is an independent project. It is not made, endorsed or supported by the City of Madison or Metro Transit, and bus times can differ from what the buses do.',
     applicationCategory: 'TravelApplication',
@@ -480,7 +487,7 @@ export const apps: App[] = [
     ],
     repo: F.kitbag!.repo,
     status: iosStatus('kitbag'),
-    release: null,
+    release: release('kitbag', 'ipa'),
     appStoreId: appStoreId('kitbag'),
     worksOn: 'iPhone and iPad, iOS 17 or later',
     languages: 'English and Japanese',
@@ -488,10 +495,13 @@ export const apps: App[] = [
     privacy:
       'Kitbag has no account, no analytics, no advertising and no server of its own. Your timetable, deadlines, notes and grades stay on the phone. The weather forecast, the place search and the calendars you subscribe to by address use the network, and Kitbag never asks where your phone is.',
     install: [
-      'For developers: build it from the source on a Mac with Xcode. The steps are in the README on GitHub.',
+      'When a release is published, download Kitbag-x.y.z-unsigned.ipa and its .sha256 file from it.',
+      'Check the file with shasum -a 256 -c.',
+      'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
+      'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
     ],
     installNote:
-      'Kitbag is coming to the App Store. This page will link to it as soon as it is there.',
+      'Kitbag is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
     applicationCategory: 'EducationalApplication',
     operatingSystem: osText('kitbag'),
   },
