@@ -108,8 +108,7 @@ is specific to this site.
 
 - The site is versioned like the apps: SemVer `0.MINOR.PATCH` in `package.json`, an annotated tag `vX.Y.Z` on the
   commit, minor for new features and pages, patch for fixes and wording. Tags stay local until the repository is
-  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the
-  demos, measurement and consent, the legal and support pages, the fact checks and the new content rules.
+  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the demos, measurement and consent, the legal and support pages, the fact checks and the new content rules; `v0.3.0` reads the facts from GitHub at build time, shows the brand lines as scroll-driven pictures, adds the support form and the Mac screenshots, and treats the iPhone apps as App Store only.
 - Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is named `tiny-levers`
   (the folder name) and will belong under the `tinylevers` organization (renamed from `kosuke-apps` on 2026-11-28). Nothing is pushed,
   created on GitHub or deployed without the user's approval; the repository is public by default, and the

@@ -35,6 +35,8 @@ If an app's PRIVACY.md changed, run `npm run sync:privacy` first. If a release w
 
 ## 3. Microsoft Clarity
 
+Created 2026-11-29. The project id is `zlagwar6ug`; the GA4 measurement id is `G-3108VYXMVJ` (both are public: they are in the page source). Set them in the Pages project as `PUBLIC_CLARITY_PROJECT_ID` and `PUBLIC_GA_MEASUREMENT_ID`.
+
 clarity.microsoft.com: create a project for the site, copy the project id into `PUBLIC_CLARITY_PROJECT_ID`. It
 records heatmaps and sessions only for visitors who accept "Session replay".
 
