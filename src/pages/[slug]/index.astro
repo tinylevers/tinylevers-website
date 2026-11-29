@@ -29,13 +29,16 @@ const more = [
   ...listedApps.filter((a) => a.slug !== app.slug && a.platform !== app.platform),
 ].slice(0, 3);
 
-const primary = app.release
-  ? {
-      href: downloadUrl(app, org),
-      label: `Download ${app.release.version}`,
-      track: 'download',
-    }
-  : { href: repoUrl(app, org), label: 'View on GitHub', track: 'github_repo' };
+const appStoreUrl = app.appStoreId ? `https://apps.apple.com/app/id${app.appStoreId}` : null;
+const primary = appStoreUrl
+  ? { href: appStoreUrl, label: 'View on the App Store', track: 'app_store' }
+  : app.release
+    ? {
+        href: downloadUrl(app, org),
+        label: `Download ${app.release.version}`,
+        track: 'download',
+      }
+    : { href: repoUrl(app, org), label: 'View on GitHub', track: 'github_repo' };
 
 const screenshotUrls = await Promise.all(
   app.shots.map(async (shot) => {
@@ -67,7 +70,12 @@ const jsonLd = [
           downloadUrl: downloadUrl(app, org),
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         }
-      : {}),
+      : appStoreUrl
+        ? {
+            downloadUrl: appStoreUrl,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          }
+        : {}),
     ...(screenshotUrls.length ? { screenshot: screenshotUrls } : {}),
   },
   {
@@ -102,6 +110,7 @@ const jsonLd = [
   path={path}
   ogImage={`/og/${app.slug}.png`}
   jsonLd={jsonLd}
+  appStoreId={app.appStoreId}
 >
   <section class="app-hero theme-dark" style={`--glow: ${app.accent}`}>
     <div class="glow" aria-hidden="true"></div>
@@ -127,8 +136,10 @@ const jsonLd = [
           {
             app.release ? (
               <span class="badge">Version {app.release.version}</span>
-            ) : (
+            ) : app.status === 'coming-soon' ? (
               <span class="badge soon">Coming soon</span>
+            ) : (
+              <span class="badge">App Store</span>
             )
           }
           <span class="badge">Open source</span>

@@ -21,6 +21,8 @@ interface Props {
   noindex?: boolean;
   /** False on pages that must carry no measurement at all (an app's own privacy policy). */
   measure?: boolean;
+  /** The App Store id of the app this page is about: adds Safari's smart app banner. */
+  appStoreId?: string | null;
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   isHome = false,
   noindex = false,
   measure = true,
+  appStoreId = null,
 } = Astro.props;
 
 const fullTitle = isHome ? title : `${title} | ${SITE.name}`;
@@ -79,6 +82,7 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    {appStoreId && <meta name="apple-itunes-app" content={`app-id=${appStoreId}`} />}
     {google && <meta name="google-site-verification" content={google} />}
     {bing && <meta name="msvalidate.01" content={bing} />}
 

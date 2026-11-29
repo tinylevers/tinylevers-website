@@ -36,8 +36,11 @@ is specific to this site.
   file says today), the minimum system, the status. `npm run facts` compares it with GitHub and the local clones, and
   fails when it is wrong. Run it before every deploy. (It caught the licence: all five public repositories are MIT
   today; the GPL-3.0 change exists only in unpushed local commits.)
-- An app with no published release is "Coming soon" (Routeline, Kitbag): no version, no download, no offer in the
-  structured data. The tests enforce this.
+- The iPhone and iPad apps (Mantissa, Routeline, Kitbag) are for the App Store only (decided 2026-11-28 by the
+  management thread). Until their App Store id is set in `APP_STORE_IDS` (`src/data/apps.ts`) the page says
+  "Coming soon": no version, no download, no offer in the structured data, and no word about signing, unsigned
+  builds or sideloading (the tests fail on those words). Developers are pointed to the README's build steps. The Mac
+  apps (Tapdeck, Paddock) are GitHub Releases with a .dmg.
 - The privacy page of each app is the repository's PRIVACY.md, copied unchanged by `npm run sync:privacy`.
 - Mac apps have no screenshots yet; their pages show an illustration, marked "Illustration". Real screenshots and a
   recording are requested from the Mac thread (`Environments/Claude/Logs/2026-11-28_tiny-levers-mac-thread-request/`).

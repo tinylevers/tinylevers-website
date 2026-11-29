@@ -100,8 +100,8 @@ test('the policy pages describe the tools that are on', () => {
 test('the events the site sends are named on the pages that trigger them', () => {
   const home = page('/').html;
   assert.ok(home.includes('data-track="card_open"'), 'home card links');
-  const mantissa = page('/mantissa/').html;
-  assert.ok(mantissa.includes('data-track="download"'), 'download button');
+  const tapdeck = page('/tapdeck/').html;
+  assert.ok(tapdeck.includes('data-track="download"'), 'download button');
   assert.ok(
     page('/routeline/').html.includes('data-track="github_repo"'),
     'GitHub button of an unreleased app',

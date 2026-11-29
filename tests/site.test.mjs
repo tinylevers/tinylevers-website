@@ -129,7 +129,8 @@ test('structured data parses; app pages carry SoftwareApplication, FAQPage and B
       blocks.some((b) => b['@type'] === 'BreadcrumbList'),
       `${slug}: no breadcrumb`,
     );
-    if (facts[slug].release) {
+    // Only the Mac apps have a GitHub download; the iPhone apps are "coming soon" until the App Store.
+    if (!facts[slug].minOs.startsWith('iOS') && facts[slug].release) {
       assert.equal(app.softwareVersion, facts[slug].release, `${slug}: softwareVersion`);
       assert.ok(
         app.downloadUrl && app.offers,
@@ -161,7 +162,14 @@ test('what the pages say about each app matches the facts file', () => {
       ),
       `${slug}: the page names a licence the repository does not carry`,
     );
-    if (f.release) {
+    // The iPhone and iPad apps are for the App Store only: coming soon, whatever GitHub holds.
+    if (f.minOs.startsWith('iOS')) {
+      assert.ok(chips.includes('Coming soon'), `${slug}: iOS app must say "Coming soon"`);
+      assert.ok(
+        !html.includes(`/${f.repo}/releases/latest`),
+        `${slug}: iOS app links to a download`,
+      );
+    } else if (f.release) {
       assert.ok(html.includes(`/${f.repo}/releases/latest`), `${slug}: no download link`);
       assert.ok(html.includes(`Version ${f.release}`), `${slug}: version chip`);
       assert.ok(!chips.includes('Coming soon'), `${slug}: released app says "Coming soon"`);
@@ -295,4 +303,14 @@ test('without the Turnstile key the support pages show no form, and the app priv
   const support = page('/mantissa/support/').html;
   assert.ok(!support.includes('class="support-form"'), 'no form without a key');
   assert.ok(!page('/mantissa/privacy/').html.includes('data-consent-open'), 'no cookie button');
+});
+
+test('no page tells anyone to sign or sideload an iPhone app', () => {
+  for (const p of pages) {
+    const text = textOf(p.html);
+    assert.ok(
+      !/sideload|AltStore|Sideloadly|unsigned|\.ipa\b/i.test(text),
+      `${p.urlPath}: mentions sideloading`,
+    );
+  }
 });
