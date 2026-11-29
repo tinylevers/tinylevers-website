@@ -32,7 +32,10 @@ const at = Object.fromEntries(
     .filter(([slug, hash]) => slug && hash),
 );
 
+// With `slug=commit` arguments only those apps are synced; with none, all of them are, from their working folders.
+const only = Object.keys(at);
 for (const [slug, name, folder] of apps) {
+  if (only.length && !(slug in at)) continue;
   const dir = path.join(software, folder);
   const ref = at[slug];
   const text = ref

@@ -1,7 +1,7 @@
 ---
 app: Mantissa
-sourceCommit: ea20f7d
-syncedOn: 2026-11-28
+sourceCommit: 268c07f
+syncedOn: 2026-11-29
 ---
 
 Mantissa works out everything on your iPhone or iPad. It has no server, no account, no advertising and no analytics, and it asks for no
@@ -12,10 +12,14 @@ permission (no camera, photos, location, contacts or network).
 | What | Where | Why |
 |---|---|---|
 | The problems you have solved and their answers (the history, and the ones you saved) | A file in the app's own storage on your iPhone or iPad | So you can look at them again. |
-| Your choices in Settings: angle unit, number of digits, language | The app's own defaults on your iPhone or iPad | So the app opens the way you left it. |
+| Your choices in Settings: angle unit, number of digits, keyboard mode, language | The app's own defaults on your iPhone or iPad | So the app opens the way you left it. |
 
 Nothing else is stored. Both are removed when you delete the app, and "Clear history" in the history screen removes the problems
 (saved ones stay until you unsave or delete them).
+
+## Withdrawing permissions and asking for deletion
+
+Mantissa asks for no permissions (no camera, photos, location, contacts or network), so there is nothing to withdraw. The author holds no copy of anything you enter and runs no account, so there is nothing to ask the author to delete. Everything the app stores is removed when you delete the app.
 
 ## What is sent
 
