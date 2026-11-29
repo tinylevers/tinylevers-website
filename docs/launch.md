@@ -42,8 +42,11 @@ records heatmaps and sessions only for visitors who accept "Session replay".
 
 ## 4. Cloudflare Web Analytics
 
-Cloudflare dashboard, Analytics & Logs, Web Analytics, add the site, copy the token into `PUBLIC_CF_BEACON_TOKEN`.
-It counts page views without cookies, so it needs no consent.
+For a `pages.dev` address, a token from "Add a site" does not work: the beacon's reports are refused (a CORS error in the
+browser console). Switch it on in the Pages project instead (Settings, Web Analytics, Enable) and set
+`PUBLIC_CF_BEACON_TOKEN=auto`: Cloudflare then adds its own beacon, the site adds only the privacy notice. With a domain of
+your own, add it under Analytics & Logs, Web Analytics, and put the token in `PUBLIC_CF_BEACON_TOKEN`. It counts page views
+without cookies, so it needs no consent.
 
 ## 4b. Support form (no e-mail address on the site)
 

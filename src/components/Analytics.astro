@@ -38,7 +38,7 @@ const googleLoader = `https://www.googletagmanager.com/gtag/js?id=${TRACKING.ga}
 {TRACKING.ga && <script is:inline set:html={googleSetup} />}
 {TRACKING.ga && <script is:inline async src={googleLoader} />}
 {
-  TRACKING.cloudflare && (
+  TRACKING.cloudflare && TRACKING.cloudflare !== 'auto' && (
     <script
       is:inline
       defer

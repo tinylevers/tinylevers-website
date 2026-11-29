@@ -30,6 +30,8 @@ export const LINES = {
 export const TRACKING = {
   ga: import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '',
   clarity: import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '',
+  // A Web Analytics token, or the word "auto" when Cloudflare injects the beacon itself (the Pages project's
+  // Web Analytics switch; the only way for a pages.dev address). "auto" adds no script here, only the notice.
   cloudflare: import.meta.env.PUBLIC_CF_BEACON_TOKEN || '',
 } as const;
 
