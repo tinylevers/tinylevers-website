@@ -4,6 +4,7 @@
 // Run with `npm test` (it builds first).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -312,5 +313,22 @@ test('no page tells anyone to sign or sideload an iPhone app', () => {
       !/sideload|AltStore|Sideloadly|unsigned|\.ipa\b/i.test(text),
       `${p.urlPath}: mentions sideloading`,
     );
+  }
+});
+
+test('no tracked text file points into private working folders or local paths', () => {
+  const here = path.dirname(new URL(import.meta.url).pathname);
+  const root = path.resolve(here, '..');
+  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .filter(
+      (f) => f && !/\.(png|jpe?g|webp|ico|svg|woff2?|txt)$/i.test(f) && f !== 'package-lock.json',
+    );
+  const forbidden = ['Environ' + 'ments/', 'Scra' + 'tch/', '/Us' + 'ers/'];
+  for (const file of files) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    for (const word of forbidden) {
+      assert.ok(!text.includes(word), `${file}: points into a private folder (${word})`);
+    }
   }
 });

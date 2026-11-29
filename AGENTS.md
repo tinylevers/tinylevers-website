@@ -18,7 +18,7 @@ is specific to this site.
 
 ## Brand
 
-- The apps' brand is **Tiny Levers** (chosen 2026-11-23; name checks in `Environments/Claude/Logs/2026-11-23_name-check-Tiny-Levers/`).
+- The apps' brand is **Tiny Levers** (chosen 2026-11-23; checked against the App Store in the US and Japan, the US trademark search, GitHub, domain names and the web, with no conflict found).
   **Kohskay** is the umbrella and signature ("Tiny Levers by Kohskay"); it is also used for other kinds of work, so it
   stays out of the apps' brand.
 - The brand lines, all chosen by the user (`src/data/site.ts`, `LINES`): "Small tools. Remarkable possibilities."
