@@ -11,9 +11,10 @@ import kitbagGpa from '../assets/apps/kitbag/03-gpa.jpg';
 import kitbagReminders from '../assets/apps/kitbag/04-reminders.jpg';
 import mantissaIcon from '../assets/apps/mantissa/icon.png';
 import mantissaEquation from '../assets/apps/mantissa/01-equation.png';
-import mantissaFactored from '../assets/apps/mantissa/02-factored-form.png';
-import mantissaIntegral from '../assets/apps/mantissa/03-integral.png';
-import mantissaMatrix from '../assets/apps/mantissa/04-matrix.png';
+import mantissaIntegral from '../assets/apps/mantissa/05-integral-exp.png';
+import mantissaTrig from '../assets/apps/mantissa/06-trig-equation.png';
+import mantissaMatrixMode from '../assets/apps/mantissa/07-matrix-mode.png';
+import mantissaStatsMode from '../assets/apps/mantissa/08-statistics-mode.png';
 import mantissaIpadLandscape from '../assets/apps/mantissa/ipad-01-landscape.png';
 import mantissaIpadPortrait from '../assets/apps/mantissa/ipad-02-matrix.png';
 import paddockIcon from '../assets/apps/paddock/icon.png';
@@ -156,27 +157,34 @@ export const apps: App[] = [
     hero: 'phone-demo',
     shots: [
       {
+        image: mantissaIntegral,
+        alt: 'The integral of x times e to the x, with its exact answer x·eˣ − eˣ + C and the factored form eˣ(x − 1), on the Standard keyboard',
+        caption: 'Calculus, answered exactly, with the factored form beside it.',
+        device: 'iphone',
+      },
+      {
+        image: mantissaTrig,
+        alt: 'Solving sin(x) = 1/2: the two families of exact solutions, x = π/6 + 2πn and x = 5π/6 + 2πn, each with its decimal value',
+        caption: 'Equations give every solution, exactly: π/6 + 2πn and 5π/6 + 2πn.',
+        device: 'iphone',
+      },
+      {
+        image: mantissaMatrixMode,
+        alt: 'Matrix mode: the inverse of a 3 by 3 matrix written in exact fractions, with the Basic, Functions, Trig and Matrix pages of keys',
+        caption: 'Matrix mode brings the matrix keys, and a 3 × 3 inverse stays in fractions.',
+        device: 'iphone',
+      },
+      {
+        image: mantissaStatsMode,
+        alt: 'Stat mode: count, mean, total, sum of squares and the sample standard deviation 4√14/7 for a list of eight numbers, with the Statistics and Probability pages of keys',
+        caption:
+          'Stat mode brings statistics and probability; even the standard deviation is exact.',
+        device: 'iphone',
+      },
+      {
         image: mantissaEquation,
         alt: 'Solving x² − 5x + 6 = 0: the two solutions and the graph with its roots marked',
         caption: 'Equations come with a graph and their roots marked.',
-        device: 'iphone',
-      },
-      {
-        image: mantissaFactored,
-        alt: 'The answer x² − 5x + 6 with its factored form (x − 2)(x − 3)',
-        caption: 'Answers stay exact, with the factored form beside them.',
-        device: 'iphone',
-      },
-      {
-        image: mantissaIntegral,
-        alt: 'The integral of x² with its answer x³/3 + C and the graph of the answer',
-        caption: 'Calculus gives exact answers too.',
-        device: 'iphone',
-      },
-      {
-        image: mantissaMatrix,
-        alt: 'The inverse of a 2 by 2 matrix, in fractions and in decimals',
-        caption: 'Matrices, in fractions and in decimals.',
         device: 'iphone',
       },
       {
@@ -203,6 +211,10 @@ export const apps: App[] = [
         body: 'Exact solutions, with the graph under the answer and its roots marked.',
       },
       { title: 'Calculus', body: 'Derivatives, integrals, limits and sums, answered exactly.' },
+      {
+        title: 'Modes for the keys',
+        body: 'Standard, Matrix and Stat show the keys for what you are doing. Any function can be typed in any mode.',
+      },
       {
         title: 'Matrices and vectors',
         body: 'Inverse, determinant, rank, eigenvalues, dot and cross products.',
