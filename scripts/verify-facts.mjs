@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const facts = JSON.parse(readFileSync(path.join(root, 'src/data/app-facts.json'), 'utf8'));
 const appsSource = readFileSync(path.join(root, 'src/data/apps.ts'), 'utf8');
 const siteSource = readFileSync(path.join(root, 'src/data/site.ts'), 'utf8');
-const org = /githubOrg: '([^']+)'/.exec(siteSource)?.[1] ?? 'kosuke-apps';
+const org = /githubOrg: '([^']+)'/.exec(siteSource)?.[1] ?? 'tinylevers';
 const software = path.join(os.homedir(), 'Developer', 'Projects', 'Software');
 
 const gh = (endpoint, jq) => {

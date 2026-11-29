@@ -106,7 +106,7 @@ is specific to this site.
   published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the
   demos, measurement and consent, the legal and support pages, the fact checks and the new content rules.
 - Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is named `tiny-levers`
-  (the folder name) and belongs under the apps organization once it is renamed to `tinylevers`. Nothing is pushed,
+  (the folder name) and will belong under the `tinylevers` organization (renamed from `kosuke-apps` on 2026-11-28). Nothing is pushed,
   created on GitHub or deployed without the user's approval; the repository is public by default, and the
   pre-publication checks are `gitleaks`, no personal values, and a licence file (GPL-3.0 for the site's source).
 

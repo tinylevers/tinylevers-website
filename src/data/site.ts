@@ -8,9 +8,9 @@ export const SITE = {
     'Tiny Levers makes simple, high-quality apps for Mac, iPhone and iPad: small tools that do one thing well, with nothing extra.',
   author: 'Kosuke Satake',
   year: 2026,
-  // The GitHub organization that holds the app repositories. Change this one value when the
-  // organization is renamed to tinylevers (the rename is planned, not done).
-  githubOrg: 'kosuke-apps',
+  // The GitHub organization that holds the app repositories (renamed from kosuke-apps on 2026-11-28).
+  // The one place to change; the build-time facts sync and the facts check read it from here.
+  githubOrg: 'tinylevers',
   // A support address for the support pages. Empty: the pages then point to GitHub only.
   supportEmail: '',
 } as const;

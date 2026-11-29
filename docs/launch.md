@@ -83,8 +83,8 @@ the places in the same document.
 
 - Mac screenshots and a short recording for Tapdeck and Paddock: the pages use an illustration (marked as one) until
   the real files exist.
-- The GitHub organization is still `kosuke-apps`. When it is renamed to `tinylevers`, change `githubOrg` in
-  `src/data/site.ts`, rebuild, and run `npm run facts` and `npm test`.
+- The GitHub organization is `tinylevers` (renamed from `kosuke-apps` on 2026-11-28; the old address redirects).
+  To change it again, change `githubOrg` in `src/data/site.ts`, rebuild, and run `npm run facts` and `npm test`.
 - Routeline and Kitbag have no published release, so their pages say "Coming soon" and link to the repository.
 - No support e-mail address is published (`supportEmail` stays empty): the support pages use the form above.
 - A Japanese version (`/ja/`) is not built; the structure leaves room for it.
