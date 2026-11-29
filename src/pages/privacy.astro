@@ -145,8 +145,12 @@ const updated = '2026-11-28';
         Each app has its own privacy page (for example <a href="/mantissa/privacy/">Mantissa</a>).
         These pages are different on purpose: the apps link to them, and they describe only what the
         app does with your data, which is nothing that leaves your device unless the page says so.
-        So they carry no measurement tool and no cookie banner, and you can read them without being
-        counted. The measurement described on this page applies to the rest of the site.
+        So they carry no measurement tool of their own and no cookie banner, and they set no
+        cookies.{
+          cf
+            ? ' Cloudflare’s cookieless page-view counting, described above, counts a visit to them like a visit to any other page of the site.'
+            : ' You can read them without being counted.'
+        } The measurement that needs your consent applies to the rest of the site.
       </p>
 
       {

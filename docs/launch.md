@@ -42,14 +42,16 @@ records heatmaps and sessions only for visitors who accept "Session replay".
 
 ## 4. Cloudflare Web Analytics
 
-Keep the Pages project's Web Analytics switch **off** (Workers & Pages, the project, Settings). When it is on, Cloudflare
-adds its beacon to every HTML response at the edge, including the apps' own privacy pages, which must carry no measurement
-(tried 2026-11-29: a `Cache-Control: no-transform` header on those pages does not stop it). The beacon is also refused on a
-`pages.dev` address (a CORS error in the browser console), and a token from "Add a site" does not work there either.
-Check with `curl -s https://<address>/mantissa/privacy/ | grep -c cloudflareinsights`: it must print 0.
+The Pages project's Web Analytics switch (Workers & Pages, the project, Settings) makes Cloudflare add its own beacon to every
+page. It uses no cookies and no other storage, so it needs no consent. The user decided on 2026-11-29 to keep it on, the apps'
+privacy pages included (the apps' threads asked for none there; they set no cookies and carry no GA4, Clarity or banner).
+Cloudflare adds it at the edge whatever a page says (a `no-transform` header does not stop it, tried 2026-11-29).
 
-With a domain of your own, add the site under Analytics & Logs, Web Analytics and put the token in
-`PUBLIC_CF_BEACON_TOKEN`; the site then adds the beacon itself, and not on the apps' privacy pages.
+With it on, set `PUBLIC_CF_BEACON_TOKEN=auto` so that the privacy and cookie pages describe it (the site then adds no
+script of its own). A token from "Add a site" is for a domain of your own; it does not work on a `pages.dev` address. If
+the browser console shows a CORS error from `cloudflareinsights.com`, look at the Web Analytics dashboard: with no data
+there, the beacon is not working on this address and the switch can be turned off. Check with
+`curl -s https://<address>/mantissa/privacy/ | grep -c cloudflareinsights` (1 when the switch is on, 0 when off).
 
 ## 4b. Support form (no e-mail address on the site)
 

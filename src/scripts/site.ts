@@ -22,10 +22,55 @@ function whileVisible(el: Element, start: () => void, stop: () => void) {
   }).observe(el);
 }
 
+/* ---------- headings: words rise out of a mask ---------- */
+
+/** Wraps every word of a heading in a mask and a mover, so the words can rise one after another. */
+function splitWords(heading: HTMLElement) {
+  const label = (heading.textContent ?? '').replace(/\s+/g, ' ').trim();
+  let n = 0;
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent ?? '';
+      if (!text.trim()) return;
+      const fragment = document.createDocumentFragment();
+      for (const part of text.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          fragment.append(' ');
+          continue;
+        }
+        const mask = document.createElement('span');
+        mask.className = 'sw';
+        mask.setAttribute('aria-hidden', 'true');
+        const mover = document.createElement('span');
+        mover.className = 'sw-i';
+        mover.style.setProperty('--i', String(n++));
+        mover.textContent = part;
+        mask.append(mover);
+        fragment.append(mask);
+      }
+      node.parentNode?.replaceChild(fragment, node);
+    } else {
+      Array.from(node.childNodes).forEach(walk);
+    }
+  };
+  Array.from(heading.childNodes).forEach(walk);
+  heading.setAttribute('aria-label', label);
+  heading.classList.remove('reveal');
+  heading.classList.add('split');
+}
+
+function setupSplit() {
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+  document
+    .querySelectorAll<HTMLElement>('h2.reveal, .scrub.less .display')
+    .forEach((heading) => splitWords(heading));
+}
+
 /* ---------- reveal on scroll ---------- */
 
 function setupReveal() {
-  const items = document.querySelectorAll<HTMLElement>('.reveal');
+  const items = document.querySelectorAll<HTMLElement>('.reveal, .split');
   if (reduceMotion || !('IntersectionObserver' in window)) {
     items.forEach((el) => el.classList.add('in'));
     return;
@@ -364,6 +409,7 @@ function setupMenuBar() {
   });
 }
 
+setupSplit();
 setupReveal();
 setupHero();
 setupScrub();

@@ -1,99 +1,60 @@
 ---
-// "Every detail matters. Every detail, considered." as a picture: the Tiny Levers mark, drawn the way an icon is
-// built. Scrolling drives --p from 0 to 1: the picture starts as a close-up of the end of the beam and pulls back
-// to the whole icon, and the construction lines appear one after another: the grid, the centre, the circle that
-// passes through both ends of the beam, the curve of each corner, the angle of the beam. Nothing is labelled; the
-// lines are the drawing's own. Without JavaScript, or with reduced motion, the whole drawing is shown.
+// "Every detail matters. Every detail, considered." as a picture of the words themselves: every letter starts a
+// little off, askew, out of focus, and settles into exactly its place as you scroll; then a rule is drawn under the
+// line. Scrolling drives --p from 0 to 1 (see setupScrub in src/scripts/site.ts). The letters are built here, so the
+// page is complete HTML; without JavaScript, or with reduced motion, every letter is already in place.
 import { LINES } from '../data/site';
 
-// The tile, in a 640 x 400 view.
-const T = { x: 180, y: 60, size: 280, r: 62 };
-const cx = T.x + T.size / 2;
-const cy = T.y + T.size / 2;
-// The mark is drawn in a 30 x 18 box (see LeverMark.astro); scale it and put its centre on the tile's centre.
-const S = 7.2;
-const tx = cx - 15 * S;
-const ty = cy - 11.1 * S;
-const pt = (x: number, y: number) => [tx + x * S, ty + y * S] as const;
-const [bx0, by0] = pt(2, 11.5);
-const [bx1, by1] = pt(28, 5);
-const [ax, ay] = pt(15, 8.25); // where the beam rests on the fulcrum
-const radius = Math.hypot(bx1 - ax, by1 - ay); // the same distance to both ends of the beam
-const angle = Math.atan2(by0 - by1, bx1 - bx0); // the beam's angle to the horizontal
-const arcR = 74;
-const arcX = ax + arcR * Math.cos(angle);
-const arcY = ay - arcR * Math.sin(angle);
-const grid = Array.from({ length: 9 }, (_, i) => i * (T.size / 8));
-const corners = [
-  [T.x + T.r, T.y + T.r],
-  [T.x + T.size - T.r, T.y + T.r],
-  [T.x + T.r, T.y + T.size - T.r],
-  [T.x + T.size - T.r, T.y + T.size - T.r],
-] as const;
+const lines = [LINES.detail[0], LINES.detail[1]];
+const total = lines.join(' ').replace(/\s/g, '').length;
+// A fixed scatter, so the page builds the same way every time.
+const noise = (n: number) => {
+  const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1; // -1 to 1
+};
+let index = 0;
+const built = lines.map((line) =>
+  line.split(' ').map((word) =>
+    Array.from(word).map((char) => {
+      const i = index++;
+      return {
+        char,
+        k: i / (total - 1),
+        dx: noise(i),
+        dy: noise(i + 101),
+        r: noise(i + 211),
+      };
+    }),
+  ),
+);
 ---
 
 <section class="scrub detail theme-dark" data-scrub aria-labelledby="detail-title">
   <div class="scrub-pin">
-    <div class="scrub-copy">
-      <h2 id="detail-title" class="display">
-        <span>{LINES.detail[0]}</span>
-        <span class="soft l2">{LINES.detail[1]}</span>
+    <div class="detail-type">
+      <h2 id="detail-title" class="detail-h2" aria-label={lines.join(' ')}>
+        {
+          built.map((words) => (
+            <span class="det-line" aria-hidden="true">
+              {words.map((letters) => (
+                <>
+                  <span class="det-w">
+                    {letters.map((l) => (
+                      <span
+                        class="det-l"
+                        style={`--k:${l.k.toFixed(3)};--dx:${l.dx.toFixed(2)};--dy:${l.dy.toFixed(2)};--r:${l.r.toFixed(2)}`}
+                      >
+                        {l.char}
+                      </span>
+                    ))}
+                  </span>{' '}
+                </>
+              ))}
+            </span>
+          ))
+        }
       </h2>
+      <span class="det-rule" aria-hidden="true"></span>
     </div>
-    <svg
-      class="detail-svg"
-      viewBox="0 0 640 400"
-      role="img"
-      aria-label="The Tiny Levers mark drawn with its construction lines: a grid, the centre, a circle through both ends of the beam, the curve of the corners and the angle of the beam."
-    >
-      <g class="d-zoom" style={`transform-origin: ${bx0}px ${by0}px`}>
-        <clipPath id="tile-clip">
-          <rect x={T.x} y={T.y} width={T.size} height={T.size} rx={T.r}></rect>
-        </clipPath>
-        <rect class="d-tile" x={T.x} y={T.y} width={T.size} height={T.size} rx={T.r}></rect>
-
-        <g class="d-a1" clip-path="url(#tile-clip)">
-          {
-            grid.map((g) => (
-              <path
-                class="d-grid"
-                d={`M${T.x + g} ${T.y}V${T.y + T.size}M${T.x} ${T.y + g}H${T.x + T.size}`}
-              />
-            ))
-          }
-        </g>
-
-        <g class="d-mark" transform={`translate(${tx} ${ty}) scale(${S})`}>
-          <path
-            d="M2 11.5 28 5"
-            stroke="#f4f4f1"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            fill="none"></path>
-          <path d="M15 8.7 19.4 17.2h-8.8L15 8.7Z" fill="#f5a524"></path>
-        </g>
-
-        <g class="d-a2">
-          <path
-            class="d-guide"
-            d={`M${T.x - 24} ${cy}H${T.x + T.size + 24}M${cx} ${T.y - 24}V${T.y + T.size + 24}`}
-          ></path>
-        </g>
-        <g class="d-a3">
-          <circle class="d-guide" cx={ax} cy={ay} r={radius}></circle>
-          <circle class="d-dot" cx={bx0} cy={by0} r="4.5"></circle>
-          <circle class="d-dot" cx={bx1} cy={by1} r="4.5"></circle>
-          <circle class="d-dot" cx={ax} cy={ay} r="4.5"></circle>
-        </g>
-        <g class="d-a4">
-          {corners.map(([x, y]) => <circle class="d-guide" cx={x} cy={y} r={T.r} />)}
-        </g>
-        <g class="d-a5">
-          <path class="d-guide" d={`M${ax - radius - 22} ${ay}H${ax + radius + 22}`}></path>
-          <path class="d-dim" d={`M${ax + arcR} ${ay}A${arcR} ${arcR} 0 0 0 ${arcX} ${arcY}`}
-          ></path>
-        </g>
-      </g>
-    </svg>
   </div>
 </section>
