@@ -1,0 +1,4 @@
+# Cloudflare Pages reads this file. The apps' own privacy pages carry no measurement at all. Cloudflare's automatic
+# Web Analytics adds its beacon to every HTML response unless the response says no-transform, so these pages say it.
+/:slug/privacy/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
