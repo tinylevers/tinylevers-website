@@ -1,7 +1,7 @@
 ---
 app: Routeline
-sourceCommit: 09ed9f8
-syncedOn: 2026-11-29
+sourceCommit: 41540c7
+syncedOn: 2026-11-30
 ---
 
 Routeline has no account, no analytics, no advertising and no server of its own. Nothing about you or your phone is sent
@@ -11,8 +11,9 @@ went to the City's live-bus address below.
 
 ## What stays on your phone
 
-- **Your location**, if you allow it ("While Using the App"). It shows where you are on the map, finds nearby stops, and
-  starts a trip "from my location". It is read by the app on the phone and is never sent anywhere by Routeline.
+- **Your location**, if you allow it ("While Using the App"). It shows where you are on the map, finds nearby stops and how
+  far they are, and starts a trip "from my location". It is read by the app on the phone and is never sent anywhere by
+  Routeline.
 - **Your choice of language** (Settings > Behavior > Language). It is one more setting and stays on the phone like the rest.
 - **Your settings, favourite stops and routes, saved places (Home, Work, ...), saved and recent trips, the buses you want to hear
   about (a stop, the routes you take from it, and the days and hours), and how late or early a bus must be before you are told.** They are stored in the app's own storage on the phone (they are part of an iCloud or computer backup of the
