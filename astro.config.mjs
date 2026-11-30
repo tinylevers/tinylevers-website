@@ -10,6 +10,6 @@ export default defineConfig({
   site,
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/other-ways/') })],
   devToolbar: { enabled: false },
 });

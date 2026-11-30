@@ -232,13 +232,17 @@ test('robots.txt allows crawling and names the sitemap; the manifest exists', ()
 test('sitemap lists every indexable page and not the 404', () => {
   assert.match(readFileSync(path.join(dist, 'sitemap-index.xml'), 'utf8'), /sitemap-0\.xml/);
   const sitemap = readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8');
-  for (const p of pages.filter((x) => !x.is404)) {
+  const indexable = pages.filter(
+    (x) => !x.is404 && !/<meta name="robots" content="noindex/.test(x.html),
+  );
+  for (const p of indexable) {
     assert.ok(
       sitemap.includes(`<loc>${SITE_URL}${p.urlPath}</loc>`),
       `sitemap misses ${p.urlPath}`,
     );
   }
   assert.ok(!sitemap.includes('/404/'), 'sitemap lists the 404 page');
+  assert.ok(!sitemap.includes('/other-ways/'), 'sitemap lists an other-ways page');
 });
 
 test('the 404 page is not indexed', () => {
@@ -298,16 +302,25 @@ test('without the Turnstile key the support pages show no form, and the app priv
   assert.ok(!page('/mantissa/privacy/').html.includes('data-consent-open'), 'no cookie button');
 });
 
-test('the iPhone pages explain the unsigned .ipa and the App Store to come; no Mac page mentions sideloading', () => {
+test('the names of other ways to install appear only on the other-ways pages, never on pages App Review may open', () => {
+  const flagged = /sideload|AltStore|Sideloadly/i;
   for (const slug of ['mantissa', 'routeline', 'kitbag']) {
-    const text = textOf(page(`/${slug}/`).html);
-    assert.ok(/AltStore/.test(text) && /Sideloadly/.test(text), `${slug}: sideloading steps`);
-    assert.ok(/unsigned \.ipa/.test(text), `${slug}: unsigned .ipa`);
-    assert.ok(/App Store/.test(text), `${slug}: App Store to come`);
+    for (const suffix of ['', 'support/', 'privacy/']) {
+      const text = textOf(page(`/${slug}/${suffix}`).html);
+      assert.ok(!flagged.test(text), `/${slug}/${suffix}: names another way to install`);
+    }
+    const app = page(`/${slug}/`).html;
+    assert.ok(app.includes(`href="/${slug}/other-ways/"`), `${slug}: links to its other-ways page`);
+    const other = textOf(page(`/${slug}/other-ways/`).html);
+    assert.ok(/AltStore/.test(other) && /Sideloadly/.test(other), `${slug}: other-ways steps`);
+    assert.ok(/unsigned \.ipa/.test(other), `${slug}: unsigned .ipa on the other-ways page`);
+    assert.ok(
+      /noindex/.test(page(`/${slug}/other-ways/`).html),
+      `${slug}: other-ways is not indexed`,
+    );
   }
-  for (const slug of ['tapdeck', 'paddock', '']) {
-    const text = textOf(page(`/${slug ? slug + '/' : ''}`).html);
-    assert.ok(!/sideload|AltStore|Sideloadly|unsigned/i.test(text), `/${slug}: sideloading text`);
+  for (const path of ['/', '/ios/', '/mac/', '/tapdeck/', '/paddock/', '/about/', '/press/']) {
+    assert.ok(!flagged.test(textOf(page(path).html)), `${path}: names another way to install`);
   }
 });
 

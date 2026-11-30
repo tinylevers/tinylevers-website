@@ -36,13 +36,19 @@ const more = [
 const appStoreUrl = app.appStoreId ? `https://apps.apple.com/app/id${app.appStoreId}` : null;
 const primary = appStoreUrl
   ? { href: appStoreUrl, label: 'View on the App Store', track: 'app_store' }
-  : app.release
+  : app.platform === 'ios'
     ? {
-        href: downloadUrl(app, org),
-        label: `Download ${app.release.version}`,
-        track: 'download',
+        href: `/${app.slug}/other-ways/`,
+        label: `Other ways to get ${app.name}`,
+        track: 'other_ways',
       }
-    : { href: repoUrl(app, org), label: 'View on GitHub', track: 'github_repo' };
+    : app.release
+      ? {
+          href: downloadUrl(app, org),
+          label: `Download ${app.release.version}`,
+          track: 'download',
+        }
+      : { href: repoUrl(app, org), label: 'View on GitHub', track: 'github_repo' };
 
 const screenshotUrls = await Promise.all(
   app.shots.map(async (shot) => {
@@ -412,9 +418,22 @@ const jsonLd = [
           <summary>Install</summary>
           <div class="body prose">
             <p>{app.installNote}</p>
-            <ol>
-              {app.install.map((step) => <li>{step}</li>)}
-            </ol>
+            {
+              app.install.length > 0 && (
+                <ol>
+                  {app.install.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              )
+            }
+            {
+              app.otherWays && (
+                <p>
+                  <a href={`/${app.slug}/other-ways/`}>Other ways to get {app.name}</a>
+                </p>
+              )
+            }
           </div>
         </details>
         <details class="panel-card" open>

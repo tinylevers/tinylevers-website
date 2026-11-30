@@ -96,6 +96,8 @@ export interface App {
   privacy: string;
   install: string[];
   installNote: string;
+  /** The iPhone apps' other ways to get the app (an unsigned build, building it): its own page, /<slug>/other-ways/. */
+  otherWays?: { note: string; steps: string[] };
   notice?: string;
   /** schema.org values. */
   applicationCategory: string;
@@ -253,7 +255,7 @@ export const apps: App[] = [
       { q: 'Which devices does it run on?', a: 'iPhone and iPad with iOS 17 or later.' },
       {
         q: 'Is Mantissa in the App Store?',
-        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there. Until then, download the latest release from GitHub and install it with a sideloading tool such as AltStore or Sideloadly, signed with your own Apple ID.',
+        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there. Meanwhile there are other ways to get it: see “Other ways to get Mantissa” on this page.',
       },
       {
         q: 'Does it collect any data?',
@@ -269,14 +271,18 @@ export const apps: App[] = [
     licence: licence('mantissa'),
     privacy:
       'Mantissa works out everything on your iPhone or iPad. It has no server, no account, no advertising and no analytics, and it asks for no permission: no camera, photos, location, contacts or network.',
-    install: [
-      'Download Mantissa-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
-      'Check the file with shasum -a 256 -c.',
-      'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
-      'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
-    ],
+    install: [],
     installNote:
-      'Mantissa is coming to the App Store; this page will link to it as soon as it is there. Until then each release is an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
+      'Mantissa is coming to the App Store. This page will link to it as soon as it is there.',
+    otherWays: {
+      note: 'Mantissa is coming to the App Store; this page will link to it as soon as it is there. Until then each release is an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
+      steps: [
+        'Download Mantissa-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
+        'Check the file with shasum -a 256 -c.',
+        'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
+        'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
+      ],
+    },
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: osText('mantissa'),
   },
@@ -382,14 +388,18 @@ export const apps: App[] = [
     needs: "The City of Madison's public bus feeds, for live data",
     privacy:
       "Routeline has no account, no analytics, no advertising and no server of its own. The only network requests are to the City of Madison's public bus feeds and, when you search for a place by name, to Apple Maps.",
-    install: [
-      'When a release is published, download Routeline-x.y.z-unsigned.ipa and its .sha256 file from it.',
-      'Check the file with shasum -a 256 -c.',
-      'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
-      'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
-    ],
+    install: [],
     installNote:
-      'Routeline is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
+      'Routeline is coming to the App Store. This page will link to it as soon as it is there.',
+    otherWays: {
+      note: 'Routeline is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
+      steps: [
+        'When a release is published, download Routeline-x.y.z-unsigned.ipa and its .sha256 file from it.',
+        'Check the file with shasum -a 256 -c.',
+        'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
+        'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
+      ],
+    },
     notice:
       'Routeline is an independent project. It is not made, endorsed or supported by the City of Madison or Metro Transit, and bus times can differ from what the buses do.',
     applicationCategory: 'TravelApplication',
@@ -494,14 +504,18 @@ export const apps: App[] = [
     licence: licence('kitbag'),
     privacy:
       'Kitbag has no account, no analytics, no advertising and no server of its own. Your timetable, deadlines, notes and grades stay on the phone. The weather forecast, the place search and the calendars you subscribe to by address use the network, and Kitbag never asks where your phone is.',
-    install: [
-      'When a release is published, download Kitbag-x.y.z-unsigned.ipa and its .sha256 file from it.',
-      'Check the file with shasum -a 256 -c.',
-      'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
-      'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
-    ],
+    install: [],
     installNote:
-      'Kitbag is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
+      'Kitbag is coming to the App Store. This page will link to it as soon as it is there.',
+    otherWays: {
+      note: 'Kitbag is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
+      steps: [
+        'When a release is published, download Kitbag-x.y.z-unsigned.ipa and its .sha256 file from it.',
+        'Check the file with shasum -a 256 -c.',
+        'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
+        'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
+      ],
+    },
     applicationCategory: 'EducationalApplication',
     operatingSystem: osText('kitbag'),
   },

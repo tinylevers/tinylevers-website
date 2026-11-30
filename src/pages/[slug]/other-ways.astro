@@ -1,0 +1,77 @@
+---
+// The iPhone apps' other ways to get the app, besides the App Store: an unsigned .ipa from GitHub Releases that you
+// sign with your own Apple ID, or building it from the source. It lives on a page of its own so that the app page, which
+// is the App Store's marketing page, carries only a link to it. Not in the search sitemap and not indexed.
+import Base from '../../layouts/Base.astro';
+import { listedApps, repoUrl, downloadUrl, type App } from '../../data/apps';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return listedApps
+    .filter((app) => app.platform === 'ios')
+    .map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+const org = SITE.githubOrg;
+const ways = app.otherWays!;
+---
+
+<Base
+  title={`Other ways to get ${app.name}`}
+  description={`Other ways to get ${app.name} besides the App Store: an unsigned build from GitHub that you sign with your own Apple ID, or building it from the source.`}
+  path={`/${app.slug}/other-ways/`}
+  noindex
+>
+  <section class="section theme-dark page-hero" style={`--glow: ${app.accent}`}>
+    <div class="wrap">
+      <p class="crumbs">
+        <a href="/">{SITE.name}</a> / <a href={`/${app.slug}/`}>{app.name}</a>
+      </p>
+      <h1 class="display" style="font-size: clamp(2.2rem, 1rem + 4.5vw, 4.5rem)">
+        Other ways to get {app.name}
+      </h1>
+      <p class="lede" style="margin-top: 20px">
+        For people who want the app before it is in the App Store, and for developers.
+      </p>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="wrap legal prose">
+      <p>{ways.note}</p>
+      <ol>
+        {ways.steps.map((step) => <li>{step}</li>)}
+      </ol>
+      <p class="btn-row">
+        {
+          app.release && (
+            <a
+              class="btn btn-primary"
+              href={downloadUrl(app, org)}
+              rel="noopener"
+              data-track="download"
+              data-track-app={app.slug}
+            >
+              Download {app.release.version}
+            </a>
+          )
+        }
+        <a
+          class="btn"
+          href={repoUrl(app, org)}
+          rel="noopener"
+          data-track="github_repo"
+          data-track-app={app.slug}
+        >
+          Source on GitHub
+        </a>
+      </p>
+      <p>
+        A free Apple ID limits how long an app signed this way keeps working; the README of the
+        <a href={repoUrl(app, org)} rel="noopener">{app.name} repository</a> has the details. Back to
+        <a href={`/${app.slug}/`}>{app.name}</a>.
+      </p>
+    </div>
+  </section>
+</Base>

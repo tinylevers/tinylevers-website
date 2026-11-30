@@ -42,10 +42,12 @@ is specific to this site.
   today; the GPL-3.0 change exists only in unpushed local commits.)
 - The iPhone and iPad apps (Mantissa, Routeline, Kitbag) are coming to the App Store and are also released as an unsigned
   .ipa on GitHub Releases that the user signs with their own Apple ID (the user's decision, 2026-11-29; an earlier
-  "App Store only" was the management thread's, not the user's). The pages show both: the .ipa and the sideloading
-  steps when there is a release, "App Store: coming soon" until `APP_STORE_IDS` (`src/data/apps.ts`) holds the id,
-  and "Coming soon" with no download for an app without a release. The Mac apps (Tapdeck, Paddock) are GitHub
-  Releases with a .dmg.
+  "App Store only" was the management thread's, not the user's). The app page, which is the App Store's marketing page,
+  says "App Store: coming soon" and carries one link, "Other ways to get <app>", to `/<slug>/other-ways/` (not indexed,
+  not in the sitemap). That page holds the unsigned .ipa, the steps to sign it and the building from source. The names
+  of other ways to install stay off every page App Review may open (the app, support and privacy pages; Apple guideline
+  2.3.10), and a test enforces it. `APP_STORE_IDS` (`src/data/apps.ts`) turns on the App Store button when an id is
+  set. An app without a release says "Coming soon". The Mac apps (Tapdeck, Paddock) are GitHub Releases with a .dmg.
 - The privacy page of each app is the repository's PRIVACY.md, copied unchanged by `npm run sync:privacy`.
 - The Mac pages use screenshots the user took (Tapdeck: mixer and the two recording tabs; Paddock: the menu off and on),
   copied unchanged into `src/assets/apps/<slug>/`. Nothing personal may be visible in them (no other app's name or
