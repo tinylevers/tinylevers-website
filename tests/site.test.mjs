@@ -156,12 +156,15 @@ test('what the pages say about each app matches the facts file', () => {
       new RegExp(`<dt>Licence</dt>\\s*<dd>${f.licence}</dd>`),
       `${slug}: licence row`,
     );
-    assert.ok(
-      !/GPL-3\.0/.test(
-        textOf(html).replace(/The source of this site is open under the GPL-3\.0\./, ''),
-      ),
-      `${slug}: the page names a licence the repository does not carry`,
-    );
+    // A page may name GPL-3.0 only when the facts say the repository carries it (the facts come from GitHub).
+    if (f.licence !== 'GPL-3.0') {
+      assert.ok(
+        !/GPL-3\.0/.test(
+          textOf(html).replace(/The source of this site is open under the GPL-3\.0\./, ''),
+        ),
+        `${slug}: the page names a licence the repository does not carry`,
+      );
+    }
     if (f.release) {
       assert.ok(html.includes(`/${f.repo}/releases/latest`), `${slug}: no download link`);
       assert.ok(html.includes(`Version ${f.release}`), `${slug}: version chip`);

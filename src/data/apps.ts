@@ -492,7 +492,7 @@ export const apps: App[] = [
       },
       {
         q: 'Where can I get it?',
-        a: 'Kitbag is not in the App Store and has no published release yet. The source is on GitHub.',
+        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there. Meanwhile there are other ways to get it: see “Other ways to get Kitbag” on this page.',
       },
     ],
     repo: F.kitbag!.repo,
@@ -508,9 +508,9 @@ export const apps: App[] = [
     installNote:
       'Kitbag is coming to the App Store. This page will link to it as soon as it is there.',
     otherWays: {
-      note: 'Kitbag is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
+      note: 'Kitbag is coming to the App Store; this page will link to it as soon as it is there. Until then each release is an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
       steps: [
-        'When a release is published, download Kitbag-x.y.z-unsigned.ipa and its .sha256 file from it.',
+        'Download Kitbag-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
         'Check the file with shasum -a 256 -c.',
         'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
         'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
