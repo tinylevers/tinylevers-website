@@ -1,7 +1,7 @@
 ---
 app: Kitbag
-sourceCommit: 1682f5b
-syncedOn: 2026-11-29
+sourceCommit: 19017d8
+syncedOn: 2026-11-30
 ---
 
 Kitbag has no account, no analytics, no advertising and no server of its own. Nothing about you or your phone is sent to
@@ -69,4 +69,4 @@ permission at any time in iOS Settings > Kitbag.
 
 ## Contact
 
-Questions: open an issue in the repository.
+Questions about privacy: use the contact form at https://tinylevers.pages.dev/kitbag/support/.

@@ -1,6 +1,6 @@
 ---
 app: Routeline
-sourceCommit: 41540c7
+sourceCommit: 80df728
 syncedOn: 2026-11-30
 ---
 
@@ -79,4 +79,4 @@ app. The recordings are not published.
 
 ## Contact
 
-Questions about privacy: start a discussion at <https://github.com/kosuke-apps/Routeline/discussions>.
+Questions about privacy: use the contact form at <https://tinylevers.pages.dev/routeline/support/>.

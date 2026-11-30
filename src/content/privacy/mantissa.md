@@ -1,7 +1,7 @@
 ---
 app: Mantissa
-sourceCommit: 268c07f
-syncedOn: 2026-11-29
+sourceCommit: e07a38d
+syncedOn: 2026-11-30
 ---
 
 Mantissa works out everything on your iPhone or iPad. It has no server, no account, no advertising and no analytics, and it asks for no
@@ -33,4 +33,4 @@ reads the app's own defaults (to keep the settings above).
 
 ## Questions
 
-Open an issue in the repository.
+Questions about privacy: use the contact form at https://tinylevers.pages.dev/mantissa/support/.
