@@ -72,6 +72,13 @@ export async function onRequestPost({ request, env }) {
       ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
     }),
   }).catch(() => null);
+  // Resend rejects a message over the day's limit (HTTP 429) and does not queue or retry it, so say so.
+  if (sent && sent.status === 429)
+    return reply(
+      false,
+      'The form has reached its limit for today. Please send it again tomorrow.',
+      429,
+    );
   if (!sent || !sent.ok)
     return reply(false, 'The message could not be sent. Please try again later.', 502);
   return reply(true, 'Thank you. Your message was sent.', 200);

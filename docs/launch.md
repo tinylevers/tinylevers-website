@@ -42,16 +42,18 @@ records heatmaps and sessions only for visitors who accept "Session replay".
 
 ## 4. Cloudflare Web Analytics
 
-The Pages project's Web Analytics switch (Workers & Pages, the project, Settings) makes Cloudflare add its own beacon to every
-page. It uses no cookies and no other storage, so it needs no consent. The user decided on 2026-11-29 to keep it on, the apps'
-privacy pages included (the apps' threads asked for none there; they set no cookies and carry no GA4, Clarity or banner).
-Cloudflare adds it at the edge whatever a page says (a `no-transform` header does not stop it, tried 2026-11-29).
+The Pages project's Web Analytics switch makes Cloudflare add its own beacon to every page (the apps' privacy pages
+included, whatever the page says). It uses no cookies and no other storage.
 
-With it on, set `PUBLIC_CF_BEACON_TOKEN=auto` so that the privacy and cookie pages describe it (the site then adds no
-script of its own). A token from "Add a site" is for a domain of your own; it does not work on a `pages.dev` address. If
-the browser console shows a CORS error from `cloudflareinsights.com`, look at the Web Analytics dashboard: with no data
-there, the beacon is not working on this address and the switch can be turned off. Check with
-`curl -s https://<address>/mantissa/privacy/ | grep -c cloudflareinsights` (1 when the switch is on, 0 when off).
+If the browser console shows a CORS error from `cloudflareinsights.com/cdn-cgi/rum`, the reports are being refused.
+Cloudflare's Web Analytics FAQ names the cause: the hostname of the page does not match the hostname of the site entry in
+the dashboard. Open Web Analytics, check that the entry's hostname is exactly the site's (for example
+`tinylevers.pages.dev`), or add a site by that hostname and put its token in `PUBLIC_CF_BEACON_TOKEN` with the automatic
+switch off (the site then adds the beacon itself, and not on the apps' privacy pages). Check after a deploy that the
+console is clean and the dashboard shows data. If you do not need it, switch it off and leave `PUBLIC_CF_BEACON_TOKEN`
+empty: Google Analytics and Clarity already measure.
+
+`PUBLIC_CF_BEACON_TOKEN=auto` means "Cloudflare adds the beacon": the site adds no script, only the privacy notices.
 
 ## 4b. Support form (no e-mail address on the site)
 

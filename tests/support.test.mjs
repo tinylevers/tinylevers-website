@@ -92,3 +92,31 @@ test('the function checks Turnstile, then mails the owner, and never sends witho
     globalThis.fetch = real;
   }
 });
+
+test('over the daily limit the visitor is told to send again tomorrow, not that it was sent', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) =>
+    String(url).includes('resend.com')
+      ? new Response('{"name":"daily_quota_exceeded"}', { status: 429 })
+      : new Response(JSON.stringify({ success: true }), { status: 200 });
+  try {
+    const env = {
+      TURNSTILE_SECRET: 's',
+      RESEND_API_KEY: 'k',
+      SUPPORT_TO: 'owner@example.com',
+      SUPPORT_FROM: 'Support <support@example.com>',
+    };
+    const request = new Request('https://example.pages.dev/api/support', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://example.pages.dev' },
+      body: JSON.stringify({ message: 'A message that is long enough.' }),
+    });
+    const answer = await onRequestPost({ request, env });
+    assert.equal(answer.status, 429);
+    const body = await answer.json();
+    assert.equal(body.ok, false);
+    assert.match(body.message, /tomorrow/);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
