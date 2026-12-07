@@ -74,15 +74,16 @@ const jsonLd = [
     sameAs: [repoUrl(app, org)],
     author: { '@type': 'Person', name: SITE.author },
     publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-    ...(app.release
+    ...(appStoreUrl
       ? {
-          softwareVersion: app.release.version,
-          downloadUrl: downloadUrl(app, org),
+          ...(app.release ? { softwareVersion: app.release.version } : {}),
+          downloadUrl: appStoreUrl,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         }
-      : appStoreUrl
+      : app.release
         ? {
-            downloadUrl: appStoreUrl,
+            softwareVersion: app.release.version,
+            downloadUrl: downloadUrl(app, org),
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           }
         : {}),

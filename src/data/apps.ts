@@ -130,9 +130,9 @@ const licence = (slug: string) => ({
  * is the way to get the app.
  */
 const APP_STORE_IDS: Record<string, string | null> = {
-  mantissa: null,
-  routeline: null,
-  kitbag: null,
+  mantissa: '6843562997',
+  routeline: '6843561721',
+  kitbag: '6843562077',
 };
 const appStoreId = (slug: string) => APP_STORE_IDS[slug] ?? null;
 const iosStatus = (slug: string): Status =>
@@ -255,7 +255,7 @@ export const apps: App[] = [
       { q: 'Which devices does it run on?', a: 'iPhone and iPad with iOS 17 or later.' },
       {
         q: 'Is Mantissa in the App Store?',
-        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there. Meanwhile there are other ways to get it: see “Other ways to get Mantissa” on this page.',
+        a: 'Yes. Mantissa is on the App Store, and the button at the top of this page opens it. An unsigned build is also on GitHub: see “Other ways to get Mantissa”.',
       },
       {
         q: 'Does it collect any data?',
@@ -272,10 +272,9 @@ export const apps: App[] = [
     privacy:
       'Mantissa works out everything on your iPhone or iPad. It has no server, no account, no advertising and no analytics, and it asks for no permission: no camera, photos, location, contacts or network.',
     install: [],
-    installNote:
-      'Mantissa is coming to the App Store. This page will link to it as soon as it is there.',
+    installNote: 'Mantissa is on the App Store.',
     otherWays: {
-      note: 'Mantissa is coming to the App Store; this page will link to it as soon as it is there. Until then each release is an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
+      note: 'Mantissa is on the App Store. Each release on GitHub is also an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
       steps: [
         'Download Mantissa-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
         'Check the file with shasum -a 256 -c.',
@@ -375,7 +374,7 @@ export const apps: App[] = [
       },
       {
         q: 'Where can I get it?',
-        a: 'Routeline is not in the App Store, and its first release is being prepared. The source is on GitHub.',
+        a: 'On the App Store: the button at the top of this page opens it. An unsigned build is also on GitHub: see “Other ways to get Routeline”.',
       },
     ],
     repo: F.routeline!.repo,
@@ -389,12 +388,11 @@ export const apps: App[] = [
     privacy:
       "Routeline has no account, no analytics, no advertising and no server of its own. The only network requests are to the City of Madison's public bus feeds and, when you search for a place by name, to Apple Maps.",
     install: [],
-    installNote:
-      'Routeline is coming to the App Store. This page will link to it as soon as it is there.',
+    installNote: 'Routeline is on the App Store.',
     otherWays: {
-      note: 'Routeline is coming to the App Store; this page will link to it as soon as it is there. It has no published release yet: each release will be an unsigned .ipa that you sign with your own Apple ID.',
+      note: 'Routeline is on the App Store. Each release on GitHub is also an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
       steps: [
-        'When a release is published, download Routeline-x.y.z-unsigned.ipa and its .sha256 file from it.',
+        'Download Routeline-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
         'Check the file with shasum -a 256 -c.',
         'Open the .ipa in a sideloading tool such as AltStore or Sideloadly and install it with your own Apple ID.',
         'Or build it yourself from the source on a Mac with Xcode: the steps are in the README on GitHub.',
@@ -492,7 +490,7 @@ export const apps: App[] = [
       },
       {
         q: 'Where can I get it?',
-        a: 'Not yet. It is planned for the App Store, and this page will link to it as soon as it is there. Meanwhile there are other ways to get it: see “Other ways to get Kitbag” on this page.',
+        a: 'On the App Store: the button at the top of this page opens it. An unsigned build is also on GitHub: see “Other ways to get Kitbag”.',
       },
     ],
     repo: F.kitbag!.repo,
@@ -505,10 +503,9 @@ export const apps: App[] = [
     privacy:
       'Kitbag has no account, no analytics, no advertising and no server of its own. Your timetable, deadlines, notes and grades stay on the phone. The weather forecast, the place search and the calendars you subscribe to by address use the network, and Kitbag never asks where your phone is.',
     install: [],
-    installNote:
-      'Kitbag is coming to the App Store. This page will link to it as soon as it is there.',
+    installNote: 'Kitbag is on the App Store.',
     otherWays: {
-      note: 'Kitbag is coming to the App Store; this page will link to it as soon as it is there. Until then each release is an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
+      note: 'Kitbag is on the App Store. Each release on GitHub is also an unsigned .ipa, on purpose: you sign it with your own Apple ID.',
       steps: [
         'Download Kitbag-x.y.z-unsigned.ipa and its .sha256 file from the latest release.',
         'Check the file with shasum -a 256 -c.',

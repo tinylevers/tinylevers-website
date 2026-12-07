@@ -165,8 +165,23 @@ test('what the pages say about each app matches the facts file', () => {
         `${slug}: the page names a licence the repository does not carry`,
       );
     }
+    // An iPhone app that is live on the App Store links there; its GitHub build is on the other-ways page.
+    const onAppStore = /https:\/\/apps\.apple\.com\/app\/id\d+/.test(html);
+    if (onAppStore) {
+      assert.ok(!/coming soon/i.test(chips), `${slug}: an App Store app says "coming soon"`);
+      assert.match(
+        html,
+        /<meta name="apple-itunes-app" content="app-id=\d+"/,
+        `${slug}: smart banner`,
+      );
+      assert.ok(
+        page(`/${slug}/other-ways/`).html.includes(`/${f.repo}/releases/latest`),
+        `${slug}: the other-ways page links to the GitHub release`,
+      );
+    }
     if (f.release) {
-      assert.ok(html.includes(`/${f.repo}/releases/latest`), `${slug}: no download link`);
+      if (!onAppStore)
+        assert.ok(html.includes(`/${f.repo}/releases/latest`), `${slug}: no download link`);
       assert.ok(html.includes(`Version ${f.release}`), `${slug}: version chip`);
       assert.ok(!chips.includes('Coming soon'), `${slug}: released app says "Coming soon"`);
     } else {
