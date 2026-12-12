@@ -263,6 +263,13 @@ test('sitemap lists every indexable page and not the 404', () => {
   assert.ok(!sitemap.includes('/other-ways/'), 'sitemap lists an other-ways page');
 });
 
+test('sitemap.xml serves the same pages as the generated sitemap', () => {
+  assert.equal(
+    readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'),
+    readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8'),
+  );
+});
+
 test('the 404 page is not indexed', () => {
   assert.match(page('/404/').html, /<meta name="robots" content="noindex/);
 });
