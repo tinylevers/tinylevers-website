@@ -23,6 +23,11 @@ interface Props {
   measure?: boolean;
   /** The App Store id of the app this page is about: adds Safari's smart app banner. */
   appStoreId?: string | null;
+  /**
+   * A page App Review may open (an app's page, its privacy and support pages): the footer then leaves out the
+   * link to the Android pages, so that none of these pages names another mobile platform (guideline 2.3.10).
+   */
+  storeFacing?: boolean;
 }
 
 const {
@@ -35,6 +40,7 @@ const {
   noindex = false,
   measure = true,
   appStoreId = null,
+  storeFacing = false,
 } = Astro.props;
 
 const fullTitle = isHome ? title : `${title} | ${SITE.name}`;
@@ -95,7 +101,7 @@ const bing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <main id="main">
       <slot />
     </main>
-    <Footer settings={measure} />
+    <Footer settings={measure} android={!storeFacing} />
     {measure && <Consent />}
     <script>
       import '../scripts/site.ts';

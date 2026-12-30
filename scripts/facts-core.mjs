@@ -27,11 +27,32 @@ export function latestRelease(releases) {
     tag: r.tag_name,
     publishedAt: r.published_at ? String(r.published_at).slice(0, 10) : null,
     assets: (r.assets ?? []).map((a) => a.name),
+    files: (r.assets ?? []).map((a) => ({ name: a.name, size: a.size ?? null })),
   };
 }
 
-/** The minimum system an app declares, from its project.yml (iOS) or Info.plist (macOS). */
-export function minimumSystem({ projectYml, infoPlist }) {
+/** Android's API levels and the names people know them by. */
+const ANDROID_VERSIONS = {
+  26: '8.0',
+  27: '8.1',
+  28: '9',
+  29: '10',
+  30: '11',
+  31: '12',
+  32: '12L',
+  33: '13',
+  34: '14',
+  35: '15',
+  36: '16',
+};
+
+/** "8.0" for API level 26, or null for a level this table does not know. */
+export function androidVersionName(apiLevel) {
+  return ANDROID_VERSIONS[Number(apiLevel)] ?? null;
+}
+
+/** The minimum system an app declares, from its project.yml (iOS), Info.plist (macOS) or build.gradle.kts (Android). */
+export function minimumSystem({ projectYml, infoPlist, buildGradle }) {
   if (projectYml) {
     const ios = /^\s*iOS:\s*"?([\d.]+)"?/m.exec(projectYml)?.[1];
     if (ios) return `iOS ${normaliseVersion(ios)}`;
@@ -40,7 +61,30 @@ export function minimumSystem({ projectYml, infoPlist }) {
     const mac = /LSMinimumSystemVersion<\/key>\s*<string>([\d.]+)</.exec(infoPlist)?.[1];
     if (mac) return `macOS ${normaliseVersion(mac)}`;
   }
+  if (buildGradle) {
+    const sdk = /^\s*minSdk\s*=\s*(\d+)/m.exec(buildGradle)?.[1];
+    const name = sdk ? androidVersionName(sdk) : null;
+    if (name) return `Android ${name}`;
+  }
   return null;
+}
+
+/** The permissions an Android manifest declares, without the "android.permission." prefix, sorted. */
+export function manifestPermissions(manifestXml) {
+  const ids = [
+    ...String(manifestXml ?? '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .matchAll(/<uses-permission(?:-sdk-23)?\b[^>]*?android:name="([^"]+)"/g),
+  ].map((m) => m[1].replace(/^android\.permission\./, ''));
+  return [...new Set(ids)].sort();
+}
+
+/** "2.1 MB", "11 MB" or "81 MB": decimal megabytes, one decimal below 10. */
+export function formatSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return null;
+  if (bytes < 1e6) return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+  const mb = bytes / 1e6;
+  return mb < 10 ? `${mb.toFixed(1)} MB` : `${Math.round(mb)} MB`;
 }
 
 /** "26" becomes "26.0" so that the same value is always written the same way. */
@@ -74,7 +118,15 @@ export function formatDate(iso) {
  * not give (a file that could not be read) keeps its previous value, and the names of those values are
  * returned in `kept` so the caller can say so.
  */
-export function buildFacts({ previous, repoInfo, releases, projectYml, infoPlist }) {
+export function buildFacts({
+  previous,
+  repoInfo,
+  releases,
+  projectYml,
+  infoPlist,
+  buildGradle,
+  manifest,
+}) {
   const kept = [];
   const next = { ...previous };
 
@@ -89,11 +141,20 @@ export function buildFacts({ previous, repoInfo, releases, projectYml, infoPlist
     next.release = release ? release.version : null;
     next.releasedAt = release ? release.publishedAt : null;
     next.status = release ? 'released' : 'coming-soon';
+    // An Android release carries its APK: the file name and size the page shows.
+    const apk = release?.files.find((f) => /\.apk$/.test(f.name));
+    if (apk) {
+      next.apkName = apk.name;
+      next.apkBytes = apk.size;
+    }
   }
 
-  const minOs = minimumSystem({ projectYml, infoPlist });
+  const minOs = minimumSystem({ projectYml, infoPlist, buildGradle });
   if (minOs) next.minOs = minOs;
   else kept.push('minOs');
+
+  // The permissions come from the manifest of the released version; only an Android entry has them.
+  if (manifest) next.permissions = manifestPermissions(manifest);
 
   if (repoInfo) {
     next.issues = Boolean(repoInfo.has_issues);

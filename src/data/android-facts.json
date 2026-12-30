@@ -1,0 +1,64 @@
+{
+  "_comment": "Facts about the Android versions of the apps, checked against their repositories with `npm run facts` and brought up to date by `npm run facts:sync`. `release` is the latest published GitHub Release; `apkName` and `apkBytes` are its APK; `licence` is what the repository's licence file says; `minOs` is the minimum Android version the released build declares; `permissions` are the ones the released manifest declares.",
+  "mantissa": {
+    "repo": "Mantissa-Android",
+    "folder": "Android/Mantissa-Android",
+    "status": "released",
+    "release": "1.2.9",
+    "licence": "GPL-3.0",
+    "minOs": "Android 8.0",
+    "releasedAt": "2026-12-28",
+    "apkName": "Mantissa-1.2.9.apk",
+    "apkBytes": 2140073,
+    "permissions": [],
+    "issues": true,
+    "discussions": true,
+    "archived": false
+  },
+  "routeline": {
+    "repo": "Routeline-Android",
+    "folder": "Android/Routeline-Android",
+    "status": "released",
+    "release": "1.1.2",
+    "licence": "GPL-3.0",
+    "minOs": "Android 8.0",
+    "releasedAt": "2026-12-28",
+    "apkName": "Routeline-1.1.2.apk",
+    "apkBytes": 80830345,
+    "permissions": [
+      "ACCESS_COARSE_LOCATION",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_NETWORK_STATE",
+      "INTERNET",
+      "POST_NOTIFICATIONS",
+      "RECEIVE_BOOT_COMPLETED",
+      "SCHEDULE_EXACT_ALARM",
+      "USE_EXACT_ALARM"
+    ],
+    "issues": true,
+    "discussions": true,
+    "archived": false
+  },
+  "kitbag": {
+    "repo": "Kitbag-Android",
+    "folder": "Android/Kitbag-Android",
+    "status": "released",
+    "release": "0.1.11",
+    "licence": "GPL-3.0",
+    "minOs": "Android 8.0",
+    "releasedAt": "2026-12-28",
+    "apkName": "Kitbag-0.1.11.apk",
+    "apkBytes": 10708929,
+    "permissions": [
+      "ACCESS_NETWORK_STATE",
+      "INTERNET",
+      "POST_NOTIFICATIONS",
+      "RECEIVE_BOOT_COMPLETED",
+      "SCHEDULE_EXACT_ALARM",
+      "USE_EXACT_ALARM"
+    ],
+    "issues": true,
+    "discussions": true,
+    "archived": false
+  }
+}

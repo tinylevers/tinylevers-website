@@ -1063,6 +1063,33 @@ html:not(.js) .reveal {
     min-height: min(76svh, 720px);
   }
 }
+/* An app hero without a visual: one column, and a smaller name. */
+.app-hero.compact .wrap {
+  grid-template-columns: 1fr;
+  min-height: 0;
+}
+.app-hero.compact .app-id .name {
+  font-size: clamp(1.9rem, 1rem + 3vw, 3.4rem);
+  line-height: 1.05;
+}
+.app-hero.compact .lede {
+  max-width: 36ch;
+}
+.hero-note {
+  margin-top: 18px;
+  color: #a6abb3;
+  font-size: 0.9375rem;
+  max-width: 52ch;
+}
+.permissions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.permissions strong {
+  color: var(--fg);
+}
 .crumbs {
   font-size: 0.875rem;
   color: #a6abb3;

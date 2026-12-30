@@ -1,0 +1,270 @@
+---
+// The Android version of an app: its APK on GitHub Releases, how to install it, what it does, what Android is
+// asked for, and the privacy statement. Android has no store entry for these apps, so this page is the whole
+// listing. It is reached from the Android hub, the footer, About and the sitemap, never from the iPhone app
+// pages (Apple guideline 2.3.10; a test enforces it).
+import { Image, getImage } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import AndroidCard from '../../../components/AndroidCard.astro';
+import {
+  androidApps,
+  androidDownloadUrl,
+  androidFacts,
+  androidIssuesUrl,
+  androidPath,
+  androidRepoUrl,
+  type AndroidApp,
+} from '../../../data/android';
+import { SITE } from '../../../data/site';
+
+export function getStaticPaths() {
+  return androidApps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: AndroidApp };
+const org = SITE.githubOrg;
+const path = androidPath(app);
+const url = new URL(path, Astro.site).href;
+const file = app.release?.file ?? `${app.name}-<version>.apk`;
+const iconImage = await getImage({ src: app.icon, width: 512, format: 'png' });
+const more = androidApps.filter((a) => a.slug !== app.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${app.name} for Android`,
+    description: app.summary,
+    url,
+    image: new URL(iconImage.src, Astro.site).href,
+    applicationCategory: app.applicationCategory,
+    operatingSystem: `Android, ${app.worksOn}`,
+    isAccessibleForFree: true,
+    license: app.licence.url,
+    featureList: app.features.map((f) => f.title),
+    sameAs: [androidRepoUrl(app, org)],
+    author: { '@type': 'Person', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+    ...(app.release
+      ? {
+          softwareVersion: app.release.version,
+          downloadUrl: androidDownloadUrl(app, org),
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        }
+      : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: new URL('/', Astro.site).href },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Android',
+        item: new URL('/android/', Astro.site).href,
+      },
+      { '@type': 'ListItem', position: 3, name: app.name, item: url },
+    ],
+  },
+];
+---
+
+<Base
+  title={app.title}
+  description={app.summary}
+  path={path}
+  ogImage={`/og/${app.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <section class="app-hero compact theme-dark" style={`--glow: ${app.accent}`}>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <div>
+        <p class="crumbs">
+          <a href="/">{SITE.name}</a> / <a href="/android/">Android</a>
+        </p>
+        <div class="app-id">
+          <Image
+            class="app-icon"
+            src={app.icon}
+            width={176}
+            height={176}
+            alt={`${app.name} app icon`}
+            loading="eager"
+          />
+          <h1 class="name">{app.name} for Android</h1>
+        </div>
+        <p class="lede">{app.tagline}</p>
+        <div class="chips">
+          <span class="badge">{app.worksOn}</span>
+          {
+            app.release ? (
+              <span class="badge">Version {app.release.version}</span>
+            ) : (
+              <span class="badge soon">Coming soon</span>
+            )
+          }
+          <span class="badge">Free</span>
+          <span class="badge">Open source</span>
+        </div>
+        <div class="btn-row">
+          {
+            app.release ? (
+              <a
+                class="btn btn-primary"
+                href={androidDownloadUrl(app, org)}
+                rel="noopener"
+                data-track="download"
+                data-track-app={`${app.slug}-android`}
+              >
+                Download {app.release.version}
+                {app.release.size ? ` (APK, ${app.release.size})` : ''}
+              </a>
+            ) : (
+              <a
+                class="btn btn-primary"
+                href={androidRepoUrl(app, org)}
+                rel="noopener"
+                data-track="github_repo"
+                data-track-app={`${app.slug}-android`}
+              >
+                View on GitHub
+              </a>
+            )
+          }
+          <a class="btn" href={`/${app.slug}/android/privacy/`}>Privacy</a>
+          <a
+            class="btn"
+            href={androidRepoUrl(app, org)}
+            rel="noopener"
+            data-track="github_repo"
+            data-track-app={`${app.slug}-android`}
+          >
+            Source on GitHub
+          </a>
+        </div>
+        <p class="hero-note">{app.tested}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="install-title">
+    <div class="wrap legal prose">
+      <h2 id="install-title" class="h2" style="margin-top: 0">Install it.</h2>
+      <p>
+        {app.name} is not in an app store. The APK is attached to each release on GitHub, and it needs
+        {app.worksOn}.
+      </p>
+      <ol>
+        <li>
+          From the <a href={androidDownloadUrl(app, org)} rel="noopener">latest release</a>,
+          download
+          <code>{file}</code> and <code>{file}.sha256</code>.
+        </li>
+        <li>
+          To check the download, run <code>shasum -a 256 -c {file}.sha256</code> in the folder that holds
+          both files (<code>sha256sum -c</code> on Linux). It prints OK.
+        </li>
+        <li>
+          Open the APK on the phone. The first time, Android asks you to allow the app you opened it
+          with, such as the browser or a file manager, to install unknown apps. Allow it, then
+          install.
+        </li>
+      </ol>
+      <p>{app.updateNote}</p>
+    </div>
+  </section>
+
+  <section class="section theme-dark" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title" class="h2 reveal">What it does.</h2>
+      <div class="features">
+        {
+          app.features.map((feature) => (
+            <div class="feature reveal">
+              <h3 class="h3">{feature.title}</h3>
+              <p>{feature.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="details-title">
+    <div class="wrap">
+      <h2 id="details-title" class="sr-only">
+        Details, permissions and privacy of {app.name} for Android
+      </h2>
+      <div class="panels">
+        <details class="panel-card" open>
+          <summary>Details</summary>
+          <div class="body">
+            <dl class="facts" style="margin: 0">
+              {
+                androidFacts(app).map((fact) => (
+                  <div>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <p style="margin-top: 14px">
+              <a class="link" href={androidIssuesUrl(app, org)} rel="noopener">Report a problem</a>
+            </p>
+            <p style="margin-top: 8px">
+              <a class="link" href={`/${app.slug}/`}>{app.name} for iPhone and iPad</a>
+            </p>
+          </div>
+        </details>
+        <details class="panel-card" open>
+          <summary>What Android is asked for</summary>
+          <div class="body">
+            {app.noPermissions && <p>{app.noPermissions}</p>}
+            {
+              app.permissions.length > 0 && (
+                <ul class="permissions">
+                  {app.permissions.map((permission) => (
+                    <li data-ids={permission.ids.join(' ')}>
+                      <strong>{permission.label}.</strong> {permission.why}
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+          </div>
+        </details>
+        <details class="panel-card" open>
+          <summary>Privacy</summary>
+          <div class="body">
+            <p>{app.privacy}</p>
+            <p style="margin-top: 14px">
+              <a class="link" href={`/${app.slug}/android/privacy/`}>Read the full privacy policy</a
+              >
+            </p>
+          </div>
+        </details>
+      </div>
+      {app.notice && <p class="notice">{app.notice}</p>}
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="section theme-dark" aria-labelledby="more-title">
+        <div class="wrap">
+          <h2 id="more-title" class="h2 reveal" style="margin-bottom: 40px">
+            More for Android.
+          </h2>
+          <div class="grid">
+            {more.map((other) => (
+              <AndroidCard app={other} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

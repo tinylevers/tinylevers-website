@@ -1,12 +1,15 @@
 ---
 import { SITE, githubOrgUrl, trackingOn } from '../data/site';
 import { appsFor } from '../data/apps';
+import { androidApps } from '../data/android';
 
 interface Props {
   /** Show the cookie settings button (off on pages without measurement). */
   settings?: boolean;
+  /** Show the Android column (off on the pages an app store reviewer may open). */
+  android?: boolean;
 }
-const { settings = true } = Astro.props;
+const { settings = true, android = true } = Astro.props;
 ---
 
 <footer class="site-footer">
@@ -36,6 +39,20 @@ const { settings = true } = Astro.props;
           }
         </ul>
       </div>
+      {
+        android && (
+          <div>
+            <h2>Android</h2>
+            <ul>
+              {androidApps.map((app) => (
+                <li>
+                  <a href={`/${app.slug}/android/`}>{app.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
       <div>
         <h2>Tiny Levers</h2>
         <ul>

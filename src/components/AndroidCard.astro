@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { androidPath, type AndroidApp } from '../data/android';
+
+interface Props {
+  app: AndroidApp;
+  eager?: boolean;
+}
+const { app, eager = false } = Astro.props;
+---
+
+<a
+  class="card"
+  href={androidPath(app)}
+  style={`--glow: ${app.accent}`}
+  data-track="card_open"
+  data-track-app={`${app.slug}-android`}
+>
+  <Image
+    src={app.icon}
+    width={152}
+    height={152}
+    alt={`${app.name} app icon`}
+    loading={eager ? 'eager' : 'lazy'}
+  />
+  <div>
+    <p class="name">{app.name}</p>
+    <p class="line">{app.tagline}</p>
+  </div>
+  <p class="more">
+    {
+      app.release ? (
+        <span class="badge">
+          Version {app.release.version}
+          {app.release.size ? ` · ${app.release.size}` : ''}
+        </span>
+      ) : (
+        <span class="badge soon">Coming soon</span>
+      )
+    }
+  </p>
+</a>

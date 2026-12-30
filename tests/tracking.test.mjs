@@ -9,8 +9,10 @@ import { SITE_URL, load, textOf, walk } from './helpers.mjs';
 
 const { dist, pages } = load('dist-tracking');
 const page = (urlPath) => pages.find((p) => p.urlPath === urlPath);
-// An app's own privacy policy carries no measurement on purpose (the app collects nothing).
-const measured = pages.filter((p) => !/^\/[a-z]+\/privacy\/$/.test(p.urlPath) || p.urlPath === '/');
+// An app's own privacy policy, iPhone or Android, carries no measurement on purpose (the app collects nothing).
+const measured = pages.filter(
+  (p) => !/^\/[a-z]+\/(android\/)?privacy\/$/.test(p.urlPath) || p.urlPath === '/',
+);
 
 test('every page carries the consent banner once, with the tool ids', () => {
   for (const p of measured) {

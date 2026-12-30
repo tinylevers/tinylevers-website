@@ -2,6 +2,7 @@
 // The sitemap for people. The one for search engines is sitemap-index.xml.
 import Base from '../layouts/Base.astro';
 import { appsFor } from '../data/apps';
+import { androidApps } from '../data/android';
 import { githubOrgUrl } from '../data/site';
 
 const groups = [
@@ -12,7 +13,7 @@ const groups = [
 
 <Base
   title="Sitemap of Tiny Levers"
-  description="Every page of the Tiny Levers website in one list: the iOS and Mac apps with their privacy and support pages, and the information and legal pages."
+  description="Every page of the Tiny Levers website in one list: the iOS, Mac and Android apps with their privacy and support pages, and the information and legal pages."
   path="/sitemap/"
 >
   <section class="section theme-dark page-hero">
@@ -57,6 +58,24 @@ const groups = [
           </div>
         ))
       }
+      <div>
+        <h2>Android</h2>
+        <ul>
+          <li><a href="/android/">Android apps</a></li>
+          {
+            androidApps.map((app) => (
+              <li>
+                <a href={`/${app.slug}/android/`}>{app.name}</a>
+                <ul style="margin: 6px 0 4px 16px">
+                  <li>
+                    <a href={`/${app.slug}/android/privacy/`}>Privacy policy</a>
+                  </li>
+                </ul>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
       <div>
         <h2>Tiny Levers</h2>
         <ul>

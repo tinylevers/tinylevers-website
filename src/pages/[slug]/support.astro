@@ -27,6 +27,7 @@ const system = app.platform === 'ios' ? 'iOS or iPadOS' : 'macOS';
   title={`${app.name} support`}
   description={`Support for ${app.name}: how to ask a question, report a bug or report a security problem, and answers to common questions.`}
   path={`/${app.slug}/support/`}
+  storeFacing
 >
   <section class="section theme-dark page-hero" style={`--glow: ${app.accent}`}>
     <div class="wrap">

@@ -1,0 +1,63 @@
+---
+// The apps that run on Android: a hub with one card per app. Android has no store entry for these apps; each
+// release on GitHub carries an APK. The page is reached from the footer, About and the sitemap, and the iPhone
+// app pages never link here (Apple guideline 2.3.10; a test enforces it).
+import Base from '../layouts/Base.astro';
+import AndroidCard from '../components/AndroidCard.astro';
+import { androidApps } from '../data/android';
+import { SITE } from '../data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Apps for Android',
+    url: new URL('/android/', Astro.site).href,
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: new URL('/', Astro.site).href },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: androidApps.map((app, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${app.name} for Android`,
+        url: new URL(`/${app.slug}/android/`, Astro.site).href,
+      })),
+    },
+  },
+];
+---
+
+<Base
+  title="Apps for Android"
+  description="Tiny Levers apps for Android: Mantissa, Routeline and Kitbag. Free and open source, installed from GitHub as an APK, with no account and no ads."
+  path="/android/"
+  jsonLd={jsonLd}
+>
+  <section class="section theme-dark page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Android</p>
+      <h1 class="display" style="margin-top: 14px">Apps for Android.</h1>
+      <p class="lede" style="margin-top: 22px">
+        Mantissa, Routeline and Kitbag, on an Android phone.
+      </p>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="apps-title">
+    <div class="wrap">
+      <h2 id="apps-title" class="sr-only">{SITE.name} apps for Android</h2>
+      <div class="grid">
+        {androidApps.map((app, i) => <AndroidCard app={app} eager={i < 3} />)}
+      </div>
+      <p class="notice">
+        These apps are not in an app store. Each release on GitHub carries an APK that you open on
+        the phone; Android asks once to allow installing it. They are free, open source and without
+        accounts or ads.
+      </p>
+      <p class="notice">
+        They are checked on an Android emulator and not yet on a physical phone. If something does
+        not work, please say so in the app’s Issues on GitHub.
+      </p>
+    </div>
+  </section>
+</Base>

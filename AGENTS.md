@@ -49,6 +49,17 @@ is specific to this site.
   2.3.10), and a test enforces it. `APP_STORE_IDS` (`src/data/apps.ts`) turns on the App Store button when an id is
   set. An app without a release says "Coming soon". The Mac apps (Tapdeck, Paddock) are GitHub Releases with a .dmg.
 - The privacy page of each app is the repository's PRIVACY.md, copied unchanged by `npm run sync:privacy`.
+- The Android versions (Mantissa, Routeline, Kitbag) are separate repositories, `<App>-Android`, with their own releases,
+  and are not in a store: the page links the APK on GitHub Releases. Their facts are in `src/data/android-facts.json`
+  (read from GitHub like the others, plus the APK's size and the permissions of the released manifest); their words
+  are in `src/data/android.ts`, from each repository's README, PRIVACY.md and release notes. Say only what they say:
+  checked on an emulator, never "tried on a real device" until a repository says so; Routeline carries the
+  City of Madison and OpenStreetMap credits and the notice that it is independent. The Android pages are
+  `/android/`, `/<slug>/android/` and `/<slug>/android/privacy/` (the privacy text is the repository's statement at
+  the release's tag: `npm run sync:privacy -- --android`). The pages an app store reviewer may open (an app's page,
+  its privacy and support pages, its other-ways page) never name Android and leave out the footer's Android column
+  (`storeFacing` in `Base.astro`; Apple guideline 2.3.10); a test enforces it. Links on the Android pages go only to
+  the Android repositories.
 - The Mac pages use screenshots the user took (Tapdeck: mixer and the two recording tabs; Paddock: the menu off and on),
   copied unchanged into `src/assets/apps/<slug>/`. Nothing personal may be visible in them (no other app's name or
   icon, no user name, no folder names). The drawn "Illustration" sections (signal flow, menu bar icon states) stay
@@ -66,6 +77,7 @@ is specific to this site.
 - Architecture:
   - `src/data/site.ts`: brand constants, brand lines, the GitHub organization name (`githubOrg`), the support e-mail
     (empty), and the measurement ids read from the environment.
+  - `src/data/android.ts` and `src/data/android-facts.json`: the Android versions of the apps (see Content rules).
   - `src/data/apps.ts` and `src/data/app-facts.json`: the apps. `listed: false` keeps a public repository off the
     site (NotchShelf and SpellBar are public but not listed on purpose).
   - `src/content/privacy/<slug>.md`: the apps' privacy statements (synced, never edited by hand).
@@ -76,8 +88,9 @@ is specific to this site.
     `src/lib/lever.ts`), `SupportForm` (shown only with the Turnstile key; handled by `functions/api/support.js`,
     rules in `src/lib/support-core.mjs`), `Phone` (device frame with cycling real screenshots and tilt), `ExactDemo` (Mantissa's typing demo),
     `MenuBarDemo` (Paddock), `SignalFlow` (Tapdeck), `Faq`, `AppCard`, `PlatformPage`, `Analytics` (head tags),
-    `Consent` (banner), `MenuBarStates`, `LeverMark`.
-  - `src/pages/`: `index`, `ios`, `mac`, `[slug]/index` (app), `[slug]/privacy`, `[slug]/support`, `about`,
+    `Consent` (banner), `MenuBarStates`, `LeverMark`, `AndroidCard`.
+  - `src/pages/`: `index`, `ios`, `mac`, `android`, `[slug]/index` (app), `[slug]/privacy`, `[slug]/support`,
+    `[slug]/android/index`, `[slug]/android/privacy`, `about`,
     `support`, `press`, `privacy`, `cookies`, `terms`, `sitemap`, `404`, `robots.txt.ts`.
   - `src/scripts/site.ts`: motion (hero lever, lever toy, reveals, tilt, cycling screens, demos). `src/scripts/consent.ts`:
     consent and measurement events. Every page is complete HTML without them.
@@ -85,7 +98,8 @@ is specific to this site.
     light or dark setting.
   - `scripts/`: `make-assets.mjs` and `make-press.mjs` (icons, social images, press files), `make-org-assets.mjs` (the GitHub organization's banner and avatar, run with the folder of app icons), `sync-privacy.mjs`,
     `verify-facts.mjs`, `indexnow.mjs`.
-  - `tests/`: `site.test.mjs` (build without tools), `tracking.test.mjs` (build with test ids), `helpers.mjs`.
+  - `tests/`: `site.test.mjs` (build without tools), `android.test.mjs` (the Android pages, on the same build),
+    `tracking.test.mjs` (build with test ids), `facts.test.mjs`, `support.test.mjs`, `helpers.mjs`.
 - Measurement: Google Analytics 4 (Consent Mode v2, denied by default), Microsoft Clarity (loaded only after
   consent) and Cloudflare Web Analytics (cookieless). Each is off unless its id is in the build environment. The
   privacy and cookie pages describe exactly what is on. Visitors from the EEA, the UK, Switzerland, or an unknown
@@ -101,7 +115,7 @@ is specific to this site.
 - Format: `npm run format` (check with `npm run format:check`)
 - Lint: formatting and `astro check` are the linters here; there is no ESLint on purpose (small codebase)
 - Type-check: `npm run check`
-- Test: `npm test` (builds twice, then runs both test files)
+- Test: `npm test` (runs the unit tests, builds twice, then runs the site, Android and tracking tests)
 - Facts: `npm run facts:sync` brings `src/data/app-facts.json` up to date with GitHub (release, licence, minimum system,
   support channels); `npm run facts` checks the site against GitHub and the local clones (needs `gh`);
   `npm run sync:privacy`
@@ -115,7 +129,7 @@ is specific to this site.
 
 - The site is versioned like the apps: SemVer `0.MINOR.PATCH` in `package.json`, an annotated tag `vX.Y.Z` on the
   commit, minor for new features and pages, patch for fixes and wording. Tags stay local until the repository is
-  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the demos, measurement and consent, the legal and support pages, the fact checks and the new content rules; `v0.3.0` reads the facts from GitHub at build time, shows the brand lines as scroll-driven pictures, adds the support form and the Mac screenshots, and treats the iPhone apps as App Store only.
+  published. `v0.1.0` is the first build (the lever, the menus, five app pages); `v0.2.0` adds the demos, measurement and consent, the legal and support pages, the fact checks and the new content rules; `v0.3.0` reads the facts from GitHub at build time, shows the brand lines as scroll-driven pictures, adds the support form and the Mac screenshots, and treats the iPhone apps as App Store only; `v0.4.0` has the bell crank identity, the support form, the other-ways pages and the App Store links; `v0.5.0` adds the Android pages.
 - Branches: `feat/…`, `fix/…`, `refactor/…`; the first commits are on `main`. The repository is `tinylevers/tinylevers-website` (renamed
   from `tiny-levers` on 2026-11-29; the local folder keeps its old name until the user renames it). The organization was
   renamed from `kosuke-apps` on 2026-11-28. Nothing is pushed, created on GitHub or deployed without the user's approval; the repository is public by default, and the
